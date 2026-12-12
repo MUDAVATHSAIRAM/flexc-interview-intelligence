@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Customers</h1><p class="page-subtitle">Companies FlexC evaluates candidates for.</p></div>
+  <a href="{% url 'customers:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add customer</a></div>
+<div class="card">
+  <div class="card-body border-bottom"><form class="filter-bar" method="get" role="search">
+    {% include "components/search_bar.html" with placeholder="Search name, contact, email…" %}
+    <select name="status" class="form-select" data-autosubmit aria-label="Status"><option value="">All statuses</option><option value="active" {% if status == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option></select>
+    <button class="btn btn-outline-primary">Filter</button>{% if q or status %}<a href="?" class="btn btn-link">Clear</a>{% endif %}
+  </form></div>
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>{% sort_link "name" "Customer" %}</th><th>Authorized contact</th><th>Email</th><th>{% sort_link "reqs" "Requisitions" %}</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for c in page %}
+      <tr><td><a href="{% url 'customers:detail' c.pk %}" class="fw-semibold">{{ c.name }}</a><div class="small-muted">{{ c.industry }}</div></td>
+        <td>{{ c.contact_person }}</td><td>{{ c.email }}</td><td>{{ c.req_count }}</td>
+        <td>{% if c.is_active %}{% status_badge "ACTIVE" %}{% else %}{% status_badge "INACTIVE" %}{% endif %}</td>
+        <td class="text-end"><a href="{% url 'customers:edit' c.pk %}" class="btn btn-sm btn-light" aria-label="Edit {{ c.name }}"><i class="bi bi-pencil"></i></a></td></tr>
+    {% empty %}<tr><td colspan="6">{% url 'customers:create' as add %}{% include "components/empty.html" with icon="building" text="No customers found." action_url=add action_label="Add customer" %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "components/pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Interview calendar</h1><p class="page-subtitle">{{ counts.SCHEDULED }} scheduled · {{ counts.COMPLETED }} completed · {{ counts.CANCELLED }} cancelled</p></div>
+  <form method="get" class="filter-bar"><input type="hidden" name="year" value="{{ month.year }}"><input type="hidden" name="month" value="{{ month.month }}">
+    <select name="status" class="form-select" data-autosubmit aria-label="Status"><option value="">All interviews</option><option value="SCHEDULED" {% if status == 'SCHEDULED' %}selected{% endif %}>Scheduled</option><option value="COMPLETED" {% if status == 'COMPLETED' %}selected{% endif %}>Completed</option><option value="CANCELLED" {% if status == 'CANCELLED' %}selected{% endif %}>Cancelled</option></select></form></div>
+<div class="row g-3">
+  <div class="col-xl-9"><div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <a class="btn btn-sm btn-light" href="?year={{ prev.year }}&month={{ prev.month }}{% if status %}&status={{ status }}{% endif %}" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a>
+      <span class="fs-6">{{ month|date:"F Y" }}</span>
+      <a class="btn btn-sm btn-light" href="?year={{ next.year }}&month={{ next.month }}{% if status %}&status={{ status }}{% endif %}" aria-label="Next month"><i class="bi bi-chevron-right"></i></a>
+    </div>
+    <div class="calendar-grid">
+      <div class="day-head">Mon</div><div class="day-head">Tue</div><div class="day-head">Wed</div><div class="day-head">Thu</div><div class="day-head">Fri</div><div class="day-head">Sat</div><div class="day-head">Sun</div>
+      {% for week in weeks %}{% for day in week %}
+        <div class="day {% if not day.in_month %}out{% endif %} {% if day.today %}today{% endif %}"><span class="day-num">{{ day.date.day }}</span>
+          {% for e in day.events %}<a class="cal-event {{ e.status|lower }}" href="{% if is_hr %}{% url 'candidates:detail' e.application_id %}?tab=assignments{% else %}{% url 'interviews:my_assignments' %}{% endif %}" title="{{ e.start_time|time:'H:i' }} {{ e.application.candidate.display_name }} – {{ e.round }}">{{ e.start_time|time:"H:i" }} {{ e.application.candidate.display_name }} · {{ e.round }}</a>{% endfor %}
+        </div>
+      {% endfor %}{% endfor %}
+    </div></div></div>
+  <div class="col-xl-3"><div class="card"><div class="card-header">Today and upcoming</div><ul class="list-group list-group-flush">
+    {% for s in upcoming %}<li class="list-group-item"><div class="fw-semibold small">{{ s.application.candidate.display_name }}</div><div class="small-muted">{{ s.interview_date|date:"D d M" }} · {{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }} {{ s.time_zone }} · {{ s.round }}</div>
+      {% if is_hr %}<a href="{% url 'interviews:edit_schedule' s.pk %}" class="small">Manage interview</a>{% elif s.meeting_link %}<a href="{{ s.meeting_link }}" class="small" target="_blank" rel="noopener">Join link</a>{% endif %}</li>
+    {% empty %}<li class="list-group-item">{% include "components/empty.html" with icon="calendar-x" text="Nothing upcoming." %}</li>{% endfor %}</ul></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Interviewers</h1><p class="page-subtitle">Invite, activate and monitor interviewer workload.</p></div>
+  <a href="{% url 'invitations:invite_interviewer' %}" class="btn btn-primary"><i class="bi bi-envelope-plus me-1"></i>Invite interviewer</a></div>
+<div class="card">
+  <div class="card-body border-bottom"><form class="filter-bar" method="get">
+    {% include "components/search_bar.html" with placeholder="Search name, email, expertise…" %}
+    <select name="status" class="form-select" data-autosubmit aria-label="Status"><option value="">All statuses</option>
+      <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option><option value="invited" {% if status == 'invited' %}selected{% endif %}>Invitation pending</option><option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Deactivated</option></select>
+    <select name="role" class="form-select" data-autosubmit aria-label="Role"><option value="">All roles</option><option value="INTERVIEWER" {% if request.GET.role == 'INTERVIEWER' %}selected{% endif %}>Interviewer</option><option value="PANEL_LEAD" {% if request.GET.role == 'PANEL_LEAD' %}selected{% endif %}>Panel lead</option></select>
+    <button class="btn btn-outline-primary">Filter</button>
+  </form></div>
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>{% sort_link "name" "Interviewer" %}</th><th>Designation</th><th>Expertise</th><th>Status</th><th>{% sort_link "workload" "Assigned / pending" %}</th><th>Completed</th><th>{% sort_link "activity" "Last activity" %}</th><th></th></tr></thead>
+    <tbody>{% for u in page %}
+      <tr><td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm {% if u.role == 'PANEL_LEAD' %}avatar-accent{% endif %}">{{ u.initials }}</span><div><a href="{% url 'interviewers:detail' u.pk %}" class="fw-semibold">{{ u.get_full_name|default:"(not activated)" }}</a><div class="small-muted">{{ u.email }}</div></div></div></td>
+        <td>{{ u.profile.designation|default:"—" }}<div class="small-muted">{{ u.get_role_display }}</div></td>
+        <td>{% for e in u.expertise.all|slice:":3" %}<span class="badge bg-primary-soft text-primary me-1">{{ e.skill }}</span>{% endfor %}{% if u.expertise.all|length > 3 %}<span class="small-muted">+{{ u.expertise.all|length|add:-3 }}</span>{% endif %}</td>
+        <td>{% if u.is_active %}{% status_badge "ACTIVE" %}{% elif not u.has_usable_password %}{% status_badge "PENDING" "Invitation pending" %}{% else %}{% status_badge "INACTIVE" "Deactivated" %}{% endif %}</td>
+        <td>{{ u.active_count }}</td><td>{{ u.completed_count }}</td><td class="small">{{ u.last_activity|timesince|default:"—" }}{% if u.last_activity %} ago{% endif %}</td>
+        <td class="text-end text-nowrap">
+          {% if not u.has_usable_password %}<form method="post" action="{% url 'invitations:interviewer_resend' u.pk %}" class="d-inline" data-confirm="Resend the invitation? The previous link will stop working.">{% csrf_token %}<button class="btn btn-sm btn-light" title="Resend invitation" aria-label="Resend invitation"><i class="bi bi-arrow-repeat"></i></button></form>{% endif %}
+          <a class="btn btn-sm btn-light" href="{% url 'interviewers:edit' u.pk %}" aria-label="Edit"><i class="bi bi-pencil"></i></a></td></tr>
+    {% empty %}<tr><td colspan="8">{% url 'invitations:invite_interviewer' as add %}{% include "components/empty.html" with icon="person-badge" text="No interviewers found." action_url=add action_label="Invite interviewer" %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "components/pagination.html" %}
+</div>
+{% endblock %}

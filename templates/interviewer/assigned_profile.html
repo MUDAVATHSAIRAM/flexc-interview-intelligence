@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">{{ candidate.display_name }}</h1><p class="page-subtitle">{{ application.requisition.title }} · {{ application.requisition.job_role }} · {{ assignment.round }}</p></div>
+  {% if assignment.feedback_status == 'SUBMITTED' %}<a href="{% url 'evaluations:feedback_detail' assignment.feedback.pk %}" class="btn btn-light">View submitted feedback</a>
+  {% elif assignment.schedule and assignment.schedule.status != "CANCELLED" %}<a href="{% url 'evaluations:evaluate' assignment.pk %}" class="btn btn-primary"><i class="bi bi-clipboard-check me-1"></i>{% if assignment.feedback_obj %}Continue evaluation{% else %}Start evaluation{% endif %}</a>{% endif %}</div>
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-header">Candidate information</div><div class="card-body"><dl class="dl-grid">
+      <dt>Total experience</dt><dd>{{ candidate.total_experience_years|default:"—" }} yrs</dd><dt>Relevant experience</dt><dd>{{ application.relevant_experience_years|default:"—" }} yrs</dd>
+      <dt>Current company</dt><dd>{{ candidate.current_company|default:"—" }}</dd><dt>Designation</dt><dd>{{ candidate.current_designation|default:"—" }}</dd>
+      <dt>Technical skills</dt><dd>{% for s in candidate.skills_list %}<span class="badge bg-primary-soft text-primary me-1 mb-1">{{ s }}</span>{% empty %}—{% endfor %}</dd></dl></div></div>
+    <div class="card mb-3"><div class="card-header">Interview details</div><div class="card-body"><dl class="dl-grid">
+      <dt>Requisition</dt><dd>{{ application.requisition.code }}</dd>
+      <dt>Instructions</dt><dd>{{ assignment.round.interview_type }} · {{ assignment.round.description }}</dd>
+      <dt>Criteria</dt><dd>{% for tc in assignment.round.template_version.competencies.all %}{{ tc }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>
+      <dt>Round</dt><dd>{{ assignment.round }}</dd>
+      {% if assignment.schedule %}<dt>Date</dt><dd>{{ assignment.schedule.interview_date|date:"D d M Y" }}</dd><dt>Time</dt><dd>{{ assignment.schedule.start_time|time:"H:i" }}–{{ assignment.schedule.end_time|time:"H:i" }} {{ assignment.schedule.time_zone }}</dd>
+        <dt>Mode</dt><dd>{{ assignment.schedule.get_mode_display }} {% status_badge assignment.schedule.status %}</dd>
+        {% if assignment.schedule.meeting_link %}<dt>Meeting</dt><dd><a href="{{ assignment.schedule.meeting_link }}" target="_blank" rel="noopener">Join link</a></dd>{% endif %}
+        {% if assignment.schedule.location %}<dt>Location</dt><dd>{{ assignment.schedule.location }}</dd>{% endif %}
+      {% else %}<dt>Schedule</dt><dd class="small-muted">Not scheduled yet</dd>{% endif %}
+      <dt>Feedback due</dt><dd>{{ assignment.feedback_due_at|date:"d M Y H:i" }} {% status_badge assignment.feedback_status %}</dd></dl></div></div>
+    {% if focus %}<div class="card"><div class="card-header">Your focus competencies</div><div class="card-body">{% for tc in focus %}<span class="badge bg-accent-soft text-accent me-1 mb-1">{{ tc.competency.name }}</span>{% endfor %}</div></div>{% endif %}
+  </div>
+  <div class="col-lg-7"><div class="card"><div class="card-header d-flex justify-content-between"><span>Resume</span>{% if resume %}<a href="{% url 'interviews:assigned_resume' assignment.pk %}" target="_blank" rel="noopener" class="small">Open in new tab</a>{% endif %}</div>
+    {% if resume %}<div class="ratio" style="--bs-aspect-ratio: 125%"><iframe src="{% url 'interviews:assigned_resume' assignment.pk %}" title="Candidate resume" class="border-0"></iframe></div>
+    {% else %}{% include "components/empty.html" with icon="file-earmark-x" text="No resume on file." %}{% endif %}</div></div>
+</div>
+{% endblock %}

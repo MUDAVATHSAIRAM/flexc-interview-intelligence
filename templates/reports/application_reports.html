@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Reports · {{ application.candidate.display_name }}</h1><p class="page-subtitle">{{ application.requisition.title }} · {{ application.requisition.customer }} · {% status_badge application.status application.get_status_display %}</p></div>
+  <div class="d-flex gap-2 flex-wrap"><a href="{% url 'assessments:consolidated' application.pk %}" class="btn btn-light">Assessment</a>
+  {% if can_deliver and approved %}<a href="{% url 'reports:deliver' application.pk %}" class="btn btn-accent"><i class="bi bi-send me-1"></i>Deliver to customer</a>{% endif %}</div></div>
+{% if not pdf_available %}<div class="alert alert-danger"><i class="bi bi-exclamation-octagon me-1"></i>{{ pdf_info }}. Install WeasyPrint's native libraries (see docs/PDF_CONFIGURATION.md) to generate PDFs. HTML previews still work.</div>{% endif %}
+{% if not approved %}
+  <div class="card"><div class="card-body">{% url 'assessments:consolidated' application.pk as u %}{% include "components/empty.html" with icon="lock" text="Reports can only be generated after the final assessment is approved." action_url=u action_label="Open assessment" %}</div></div>
+{% else %}
+<div class="row g-3 mb-3">
+  <div class="col-md-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h6"><i class="bi bi-file-earmark-lock text-danger me-1"></i>Internal assessment report</h2>
+    <p class="small-muted">Includes individual interviewer assessments, evidence, internal comments, disagreements and approval history. FlexC internal use only.</p>
+    <div class="d-flex gap-2 flex-wrap"><a href="{% url 'reports:preview' application.pk 'internal' %}" class="btn btn-sm btn-outline-primary">Preview</a>
+      <form method="post" action="{% url 'reports:generate' application.pk %}">{% csrf_token %}<input type="hidden" name="report_type" value="INTERNAL"><button class="btn btn-sm btn-primary" {% if not pdf_available %}disabled{% endif %}>Generate PDF</button></form></div></div></div></div>
+  <div class="col-md-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h6"><i class="bi bi-file-earmark-person text-primary me-1"></i>Customer assessment report</h2>
+    <p class="small-muted">Branded, confidential, approved content only. Generated from the approved snapshot (v{{ assessment.version }}).</p>
+    <div class="d-flex gap-2 flex-wrap align-items-center"><a href="{% url 'reports:preview' application.pk 'customer' %}" class="btn btn-sm btn-outline-primary">Preview</a>
+      <form method="post" action="{% url 'reports:generate' application.pk %}" class="d-flex gap-2 align-items-center">{% csrf_token %}<input type="hidden" name="report_type" value="CUSTOMER"><input type="hidden" name="resume_choice" value="1">
+        <div class="form-check mb-0"><input class="form-check-input" type="checkbox" name="include_resume" id="incRes" {% if settings_obj.append_resume_to_customer_report %}checked{% endif %} {% if not application.current_resume %}disabled{% endif %}><label class="form-check-label small" for="incRes">Append original resume{% if not settings_obj.combined_customer_pdf %} (separate file){% endif %}</label></div>
+        <button class="btn btn-sm btn-primary" {% if not pdf_available %}disabled{% endif %}>Generate PDF</button></form></div></div></div></div>
+</div>
+{% endif %}
+<div class="card"><div class="card-header">Generation & delivery history</div><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Report</th><th>Version</th><th>Status</th><th>Generated</th><th>Size</th><th>Deliveries</th><th class="text-end">Actions</th></tr></thead><tbody>
+{% for r in reports %}<tr><td>{{ r.get_report_type_display }}{% if r.includes_resume %} <span class="badge text-bg-light border">+ resume</span>{% endif %}{% if r.resume_note %}<div class="small text-warning">{{ r.resume_note }}</div>{% endif %}</td><td>v{{ r.version }} <span class="small-muted">(assessment v{{ r.assessment.version }})</span></td>
+  <td>{% status_badge r.status %}</td><td class="small">{{ r.created_at|date:"d M Y H:i" }}<div class="small-muted">{{ r.generated_by }}</div></td><td class="small">{{ r.file_size|filesizeformat }}</td>
+  <td class="small">{% for d in r.deliveries.all %}<div>{{ d.recipient_email }} · {% status_badge d.status %} <span class="small-muted">{{ d.get_method_display }}</span>
+    {% if d.access_token and not d.access_token.revoked and is_hr %}<form method="post" action="{% url 'reports:revoke_link' d.access_token.pk %}" class="d-inline" data-confirm="Revoke this secure download link?">{% csrf_token %}<button class="btn btn-link btn-sm p-0">Revoke link ({{ d.access_token.download_count }}/{{ d.access_token.max_downloads }})</button></form>{% endif %}</div>{% empty %}—{% endfor %}</td>
+  <td class="text-end text-nowrap"><a href="{% url 'reports:download' r.pk %}?inline=1" target="_blank" rel="noopener" class="btn btn-sm btn-light">Preview</a> <a href="{% url 'reports:download' r.pk %}" class="btn btn-sm btn-light" data-download><i class="bi bi-download"></i> Download</a></td></tr>
+{% empty %}<tr><td colspan="7">{% include "components/empty.html" with icon="file-earmark" text="No reports generated yet." %}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

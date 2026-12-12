@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">HR dashboard</h1><p class="page-subtitle">Welcome back, {{ request.user.get_short_name }}. Here's what needs attention today.</p></div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'candidates:add' %}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add candidate</a>
+    <a href="{% url 'invitations:invite_interviewer' %}" class="btn btn-outline-primary"><i class="bi bi-envelope-plus me-1"></i>Invite interviewer</a>
+    <a href="{% url 'requisitions:create' %}" class="btn btn-outline-primary"><i class="bi bi-briefcase me-1"></i>Create requisition</a>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3">{% url 'candidates:list' as u %}{% include "components/stat_card.html" with icon="people" value=stats.active_candidates label="In interview progression" url="/candidates/?outcome=ACTIVE" %}</div>
+  <div class="col-6 col-xl-3">{% url 'invitations:candidate_list' as u %}{% include "components/stat_card.html" with icon="hourglass-split" tone="accent" value=stats.pending_registrations label="Pending registrations" url=u %}</div>
+  <div class="col-6 col-xl-3">{% url 'interviewers:list' as u %}{% include "components/stat_card.html" with icon="person-badge" value=stats.active_interviewers label="Active interviewers" url=u %}</div>
+  <div class="col-6 col-xl-3">{% url 'interviews:calendar' as u %}{% include "components/stat_card.html" with icon="calendar-event" value=stats.scheduled_interviews label="Scheduled interviews" url=u %}</div>
+  <div class="col-6 col-xl-3">{% url 'interviews:feedback_tracking' as u %}{% include "components/stat_card.html" with icon="clipboard-pulse" tone="accent" value=stats.pending_feedback label="Pending round evaluations" url="/interviews/feedback/?status=PENDING" %}</div>
+  <div class="col-6 col-xl-3">{% include "components/stat_card.html" with icon="clipboard-check" tone="success" value=stats.completed_assessments label="Cleared all rounds" url="/candidates/?outcome=COMPLETED" %}</div>
+  <div class="col-6 col-xl-3">{% include "components/stat_card.html" with icon="patch-question" tone="danger" value=stats.awaiting_approval label="Awaiting final approval" url="/candidates/?status=AWAITING_APPROVAL" %}</div>
+  <div class="col-6 col-xl-3">{% include "components/stat_card.html" with icon="patch-check" value=stats.AWAITING_APPROVAL label="Awaiting round approval" url="/candidates/?stage=AWAITING_APPROVAL" %}</div>
+  <div class="col-6 col-xl-3">{% include "components/stat_card.html" with icon="person-plus" value=stats.READY label="Next round ready" url="/candidates/?stage=READY" %}</div>
+  <div class="col-6 col-xl-3">{% include "components/stat_card.html" with icon="person-x" tone="danger" value=stats.rejected label="Rejected" url="/candidates/?outcome=REJECTED" %}</div>
+  <div class="col-6 col-xl-3">{% include "components/stat_card.html" with icon="file-earmark-pdf" value=stats.ready label="Ready for generation" url="/reports/" %}</div>
+  <div class="col-6 col-xl-3">{% url 'reports:dashboard' as u %}{% include "components/stat_card.html" with icon="file-earmark-pdf" tone="success" value=stats.reports_ready label="Reports ready" url=u %}</div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-header d-flex justify-content-between"><span><i class="bi bi-lightning-charge text-accent me-1"></i>HR action center</span></div>
+      <div class="card-body">
+        {% for icon, text, url, tone in actions %}
+          <a class="action-item" href="{{ url }}"><i class="bi bi-{{ icon }} text-{{ tone }} fs-5"></i><span class="flex-grow-1">{{ text }}</span><i class="bi bi-chevron-right small text-muted"></i></a>
+        {% empty %}{% include "components/empty.html" with icon="check2-circle" text="All caught up. No pending actions." %}{% endfor %}
+        <div class="d-grid gap-2 mt-3">
+          <a href="{% url 'interviews:feedback_tracking' %}?status=PENDING" class="btn btn-light btn-sm text-start"><i class="bi bi-clipboard-data me-2"></i>View pending feedback</a>
+          <a href="{% url 'candidates:list' %}?status=AWAITING_APPROVAL" class="btn btn-light btn-sm text-start"><i class="bi bi-clipboard-check me-2"></i>View assessments</a>
+        </div>
+      </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-header d-flex justify-content-between"><span>Upcoming interviews</span><a href="{% url 'interviews:calendar' %}" class="small">Calendar</a></div>
+      <ul class="list-group list-group-flush">
+        {% for s in upcoming %}
+          <li class="list-group-item d-flex gap-3 align-items-center">
+            <div class="text-center" style="width:46px"><div class="fw-bold text-primary">{{ s.interview_date|date:"d" }}</div><div class="small-muted">{{ s.interview_date|date:"M" }}</div></div>
+            <div class="flex-grow-1"><a href="{% url 'candidates:detail' s.application_id %}" class="fw-semibold">{{ s.application.candidate.display_name }}</a>
+              <div class="small-muted">{{ s.round.name }} · {{ s.start_time|time:"H:i" }} {{ s.time_zone }} · {{ s.get_mode_display }}</div></div>
+          </li>
+        {% empty %}<li class="list-group-item">{% include "components/empty.html" with icon="calendar-x" text="No upcoming interviews." %}</li>{% endfor %}
+      </ul></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-header d-flex justify-content-between"><span>Recent activities</span>{% if is_hr %}<a href="{% url 'audit:list' %}" class="small">Audit history</a>{% endif %}</div>
+      <div class="card-body"><ul class="timeline">
+        {% for a in recent %}<li><div class="small fw-semibold">{{ a.action_label }}</div><div class="small-muted">{{ a.object_repr|truncatechars:60 }}</div><div class="small-muted">{{ a.user|default:"System" }} · {{ a.timestamp|timesince }} ago</div></li>
+        {% empty %}<li class="border-0">{% include "components/empty.html" with icon="activity" text="No activity yet." %}</li>{% endfor %}
+      </ul></div></div>
+  </div>
+</div>
+{% endblock %}

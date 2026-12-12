@@ -1,0 +1,32 @@
+{% load flexc %}
+{% if application.interview_status == "REVIEW" %}
+<div class="alert alert-warning">Historical application requires manual review. Check assignments, feedback and archived reports before reconciliation. Progression and new reports are blocked.</div>
+{% elif stages %}
+<div class="card mb-3">
+  <div class="card-header d-flex flex-wrap justify-content-between">
+    <span>Interview Progression · {{ application.requisition.job_role }}</span>
+    <span>{{ approved_count }} of {{ stages|length }} approved</span>
+  </div>
+  <div class="card-body pb-2">
+    <div class="progress mb-3" role="progressbar" aria-label="Rounds approved" aria-valuenow="{{ approved_count }}" aria-valuemax="{{ stages|length }}">
+      <div class="progress-bar" style="width:{% widthratio approved_count stages|length 100 %}%"></div>
+    </div>
+    {% if active_stage %}<p>Current round <strong>{{ active_stage.round }}</strong> · {{ active_stage.round.get_approval_role_display }}</p>{% endif %}
+    {% if application.report_eligible %}<p class="text-primary">Eligible for report preparation · <a href="{% url 'assessments:consolidated' application.pk %}">Open consolidated assessment</a></p>{% endif %}
+    {% for r in stages %}
+      <div class="border-start border-3 ps-3 pb-3 {% if r == active_stage %}border-primary{% endif %}">
+        {% if r.status == "LOCKED" or r.status == "NOT_CONDUCTED" %}<i class="bi bi-lock-fill text-muted"></i>{% endif %}
+        <strong>{{ r.round }}</strong> {% status_badge r.status r.get_status_display %}
+        {% if r.can_review %}<a class="btn btn-sm btn-outline-primary ms-2" href="{% url 'interviews:review' r.pk %}">Review round</a>{% endif %}
+        {% if r.status == "LOCKED" %}<div class="small-muted">Locked until Round {{ r.round.sequence|add:"-1" }} is completed and approved by an authorized reviewer.</div>
+        {% elif r.status == "REJECTED" %}<div class="text-danger">Rejection stage · Round {{ r.round.sequence }}</div>{% endif %}
+        {% if r == active_stage %}<div class="small-muted">Minimum {{ r.round.required_interviewers }} interviewer(s) · {{ r.round.template_version }}</div>{% endif %}
+        {% for a in r.members %}<div class="small my-1">{{ a.interviewer }} · {{ a.schedule.interview_date|default:"Unscheduled" }} {{ a.schedule.start_time|time:"H:i" }} {{ a.schedule.time_zone }}
+          {% status_badge a.feedback_status %} {% if a.feedback_status == "SUBMITTED" %}{{ a.feedback.get_recommendation_display }}{% endif %}</div>{% endfor %}
+        {% for d in r.decisions.all %}<div class="small text-break">{{ d.get_status_display }} · {{ d.reviewer }} · {{ d.created_at }} · {{ d.justification }}</div>{% endfor %}
+        {% if r.summary %}<div class="small-muted">Score {{ r.summary.weighted_overall|fmt_rating }} / 5 · {{ r.summary.submitted_count }} submitted</div>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}

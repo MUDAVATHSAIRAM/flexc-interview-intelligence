@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Feedback · {{ application.candidate.display_name }} {% status_badge feedback.status feedback.get_status_display %}</h1>
+  <p class="page-subtitle">{{ feedback.interviewer }} · {{ feedback.assignment.round }} · {{ application.requisition.title }} · version {{ feedback.version }}{% if feedback.submitted_at %} · submitted {{ feedback.submitted_at|date:"d M Y H:i" }}{% endif %}</p></div>
+  {% if can_correct and feedback.status == 'SUBMITTED' %}<button class="btn btn-outline-warning" data-bs-toggle="collapse" data-bs-target="#reopenBox"><i class="bi bi-arrow-counterclockwise me-1"></i>Request correction</button>{% endif %}</div>
+{% if feedback.is_locked %}<div class="alert alert-light border small"><i class="bi bi-lock me-1"></i>This feedback is locked. Changes require an authorised correction request, which preserves this version.</div>{% endif %}
+<div class="collapse mb-3" id="reopenBox"><div class="card card-body"><form method="post" action="{% url 'evaluations:reopen' feedback.pk %}" data-confirm="Reopen for correction? The interviewer will receive your correction instructions.">{% csrf_token %}
+  {% with form=reopen_form %}{% for field in form.visible_fields %}{% include "components/field.html" %}{% endfor %}{% endwith %}<button class="btn btn-warning btn-sm">Reopen for correction</button></form></div></div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card mb-3"><div class="card-header">Competency ratings</div><div class="table-responsive"><table class="table"><thead><tr><th>Competency</th><th>Rating</th><th>Evidence / remarks</th></tr></thead><tbody>
+    {% for r in ratings %}<tr><td class="fw-semibold">{{ r.template_competency.competency.name }}</td><td class="rating-cell rating-{{ r.rating }}">{{ r.rating|default:"N/A" }} <span class="small-muted fw-normal">{{ r.rating|rating_label }}</span></td><td class="small text-pre">{{ r.remarks|default:"—" }}</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-header">Overall evaluation</div><div class="card-body"><dl class="dl-grid">
+      <dt>Overall technical</dt><dd>{{ feedback.overall_technical|default:"—" }}</dd><dt>Hands-on</dt><dd>{{ feedback.hands_on|default:"—" }}</dd><dt>Communication</dt><dd>{{ feedback.communication|default:"—" }}</dd><dt>Role suitability</dt><dd>{{ feedback.role_suitability|default:"—" }}</dd>
+      <dt>Recommendation</dt><dd>{% if feedback.recommendation %}{% status_badge feedback.recommendation feedback.get_recommendation_display %}{% else %}—{% endif %}</dd></dl></div></div>
+    {% if revisions %}<div class="card"><div class="card-header">Correction history</div><ul class="list-group list-group-flush">{% for rv in revisions %}<li class="list-group-item small"><strong>Version {{ rv.version }}</strong> reopened by {{ rv.created_by }} on {{ rv.created_at|date:"d M Y H:i" }}<div class="small-muted">{{ rv.reason }}</div>
+<details><summary>View previous submission</summary>
+<p>{{ rv.snapshot.recommendation }} · {{ rv.snapshot.submitted_at }}</p>
+{% for key,value in rv.snapshot.overall.items %}<div>{{ key }} · {{ value }}</div>{% endfor %}
+{% for row in rv.snapshot.ratings %}<div>{{ row.competency }} · {{ row.rating|default:"N/A" }} · {{ row.remarks }}</div>{% endfor %}
+{% for key,value in rv.snapshot.text.items %}<p class="text-break"><strong>{{ key }}</strong> {{ value }}</p>{% endfor %}
+</details></li>{% endfor %}</ul></div>{% endif %}
+  </div>
+</div>
+<div class="card"><div class="card-header">Evidence-based feedback</div><div class="card-body"><div class="row g-3">
+  <div class="col-md-6"><div class="small fw-semibold">Key strengths</div><div class="small text-pre">{{ feedback.key_strengths|default:"—" }}</div></div>
+  <div class="col-md-6"><div class="small fw-semibold">Technical gaps</div><div class="small text-pre">{{ feedback.technical_gaps|default:"—" }}</div></div>
+  <div class="col-md-6"><div class="small fw-semibold">Questions asked</div><div class="small text-pre">{{ feedback.questions_asked|default:"—" }}</div></div>
+  <div class="col-md-6"><div class="small fw-semibold">Supporting evidence</div><div class="small text-pre">{{ feedback.supporting_evidence|default:"—" }}</div></div>
+  <div class="col-md-6"><div class="small fw-semibold">Overall assessment</div><div class="small text-pre">{{ feedback.decision_reason|default:"—" }}</div></div>
+  <div class="col-md-6"><div class="small fw-semibold">Customer recommendation</div><div class="small text-pre">{{ feedback.customer_recommendation|default:"—" }}</div></div>
+  <div class="col-md-6"><p>{{ feedback.practical_observations }} {{ feedback.communication_assessment }}</p><div class="small fw-semibold">Recommendation justification</div><div class="small text-pre">{{ feedback.recommendation_justification|default:"—" }}</div></div>
+  {% if show_internal %}<div class="col-md-6"><div class="small fw-semibold">Internal comments <span class="badge text-bg-warning">Confidential</span></div><div class="small text-pre">{{ feedback.internal_comments|default:"—" }}</div></div>{% endif %}
+</div></div></div>
+{% endblock %}

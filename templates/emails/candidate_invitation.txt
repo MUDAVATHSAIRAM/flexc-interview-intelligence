@@ -1,0 +1,15 @@
+{% autoescape off %}Hello,
+
+FlexC has invited you to register as a candidate for {{ position }}.
+{% if message %}
+{{ message }}
+{% endif %}
+Complete your registration and upload your resume (PDF) using this secure, single-use link (expires {{ expires_at|date:"d M Y, H:i T" }}):
+
+{{ link }}
+
+Regards,
+FlexC HR
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

@@ -1,0 +1,42 @@
+{% load static flexc %}{% with s=snapshot %}<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Candidate Assessment Report</title>
+{% if not preview %}{% include "reports/_pdf_styles.html" with footer_label="Candidate Assessment Report" %}{% endif %}</head>
+<body><div class="pdf">
+  <div class="hdr"><img src="{% if preview %}{% static 'images/flexc-logo.png' %}{% else %}{{ logo_path }}{% endif %}" alt="FlexC"><span class="tag">CONFIDENTIAL</span></div>
+  <h1>Candidate Assessment Report</h1>
+  <div class="muted">Prepared by FlexC for {{ s.position.customer }} · Approved {{ s.approved_at|slice:":10" }} · Reference {{ s.candidate.reference }}</div>
+
+  <h2>Candidate profile</h2>
+  <table class="kv"><tbody>
+    <tr><td>Candidate name</td><td><strong>{{ s.candidate.name }}</strong></td></tr>
+    <tr><td>Position</td><td>{{ s.position.title }} ({{ s.position.code }})</td></tr>
+    <tr><td>Total experience</td><td>{{ s.candidate.total_experience|default:"—" }} years{% if s.candidate.relevant_experience %} · {{ s.candidate.relevant_experience }} years relevant{% endif %}</td></tr>
+    <tr><td>Current role</td><td>{{ s.candidate.current_designation|default:"—" }}{% if s.candidate.current_company %}, {{ s.candidate.current_company }}{% endif %}</td></tr>
+    <tr><td>Interview date(s)</td><td>{% for d in s.interview_dates %}{{ d }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td></tr>
+  </tbody></table>
+  {% if s.final.profile_summary %}<h3>Profile summary</h3><div class="pre">{{ s.final.profile_summary }}</div>{% endif %}
+
+  <p>Job role · {{ s.position.role }}</p>
+  {% include "reports/_rounds.html" with result=s only %}
+  <h2>Overall evaluation</h2>
+  <div class="grid4">
+    <div><div class="v">{{ s.final.overall_technical }}</div><div class="muted">Technical</div></div>
+    <div><div class="v">{{ s.final.hands_on }}</div><div class="muted">Hands-on</div></div>
+    <div><div class="v">{{ s.final.communication }}</div><div class="muted">Communication</div></div>
+    <div><div class="v">{{ s.final.role_suitability }}</div><div class="muted">Role suitability</div></div>
+  </div>
+  <div class="muted" style="margin-top:4px">Scale: 1 Poor · 2 Basic · 3 Good · 4 Very Good · 5 Excellent</div>
+
+  <h2>Consolidated technical competency ratings</h2>
+  <table><thead><tr><th style="width:42%">Competency</th><th style="width:12%">Rating</th><th style="width:16%">Level</th><th>&nbsp;</th></tr></thead><tbody>
+  {% for c in s.competencies %}<tr><td>{{ c.name }}</td><td>{{ c.average|fmt_rating }}</td><td>{{ c.average|rating_label }}</td>
+    <td>{% if c.average %}<div class="bar"><span style="width: {% widthratio c.average 5 100 %}%"></span></div>{% else %}<span class="muted">Not assessed</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+
+  <h2>Key strengths</h2><div class="pre">{{ s.final.approved_strengths }}</div>
+  <h2>Areas of improvement</h2><div class="pre">{{ s.final.approved_improvements }}</div>
+
+  <h2>Recommendation</h2>
+  <div class="rec"><div class="label">{{ s.final.recommendation_label }}</div><div class="pre" style="margin-top:4px">{{ s.final.customer_recommendation }}</div></div>
+
+  <div class="notice">This report is confidential and intended solely for {{ s.position.customer }}. It reflects FlexC's approved assessment (version {{ s.assessment_version }}) based on structured technical interviews. The original resume, where provided, is appended to this document.</div>
+</div></body></html>{% endwith %}

@@ -1,0 +1,12 @@
+{% autoescape off %}Hello,
+
+Reminder: please complete your FlexC registration for {{ position }} before {{ expires_at|date:"d M Y, H:i T" }}.
+This new link replaces the one sent earlier:
+
+{{ link }}
+
+Regards,
+FlexC HR
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

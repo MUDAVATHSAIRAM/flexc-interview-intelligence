@@ -1,0 +1,7 @@
+{% autoescape off %}Hello,
+
+The final assessment for {{ candidate }} was approved by {{ approver }} with the recommendation: {{ recommendation }}.
+Reports can now be generated: {{ link }}
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

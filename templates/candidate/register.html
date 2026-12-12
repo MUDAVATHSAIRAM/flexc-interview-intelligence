@@ -1,0 +1,29 @@
+{% extends "base_public.html" %}
+{% block title %}Candidate registration · FlexC{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body p-4">
+  <h1 class="h4 fw-bold mb-1">Candidate registration</h1>
+  <p class="text-muted">Please complete your details for the position below. This secure link expires {{ invitation.expires_at|date:"d M Y, H:i T" }} and can be used once.</p>
+  <div class="bg-primary-soft rounded p-3 mb-4"><div class="small-muted">Position</div><div class="fw-semibold">{{ requisition.title }}</div>
+    <div class="small">{{ requisition.customer.name }} · {{ requisition.experience_label }} experience</div></div>
+  {% if invitation.message %}<div class="alert alert-light border small text-pre">{{ invitation.message }}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    {% include "components/form_errors.html" %}
+    <div class="row">
+      <div class="col-md-6">{% with field=form.full_name %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-6"><div class="mb-3"><label class="form-label" for="inv_email">Email</label><input id="inv_email" class="form-control" value="{{ invitation.email }}" readonly aria-readonly="true"><div class="form-text">From your invitation – cannot be changed.</div></div></div>
+      <div class="col-md-6">{% with field=form.phone %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-3">{% with field=form.total_experience_years %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-3">{% with field=form.relevant_experience_years %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.current_company %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.current_designation %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-12">{% with field=form.technical_skills %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-12">{% with field=form.resume %}{% include "components/field.html" %}{% endwith %}<div class="form-text mt-n2 mb-3">Unprotected PDF, max {{ max_mb }} MB.</div></div>
+    </div>
+    <div class="border rounded p-3 mb-3 bg-light small"><strong>Candidate privacy notice</strong><div class="text-pre mt-1">{{ privacy_notice }}</div></div>
+    {% with field=form.privacy_consent %}{% include "components/field.html" %}{% endwith %}
+    <button class="btn btn-primary w-100 py-2" type="submit"><i class="bi bi-send me-1"></i>Submit registration</button>
+  </form>
+</div></div>
+{% endblock %}

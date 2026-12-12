@@ -1,0 +1,33 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="{% static 'js/theme.js' %}"></script>
+  <title>{% block title %}FlexC Interview Intelligence{% endblock %}</title>
+  <link rel="icon" href="{% static 'images/flexc-logo.png' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/forms.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main" class="auth-wrap">
+    {% include "components/theme_toggle.html" %}
+    <div class="auth-card {% block card_class %}{% endblock %}">
+      <div class="text-center mb-4">
+        <img src="{% static 'images/flexc-logo.png' %}" alt="FlexC" class="auth-logo">
+        <div class="small-muted mt-2">Interview Intelligence</div>
+      </div>
+      {% include "components/messages.html" %}
+      {% block content %}{% endblock %}
+      <p class="text-center small-muted mt-4 mb-0">&copy; FlexC · Confidential</p>
+    </div>
+  </main>
+  <div class="loading-overlay" aria-hidden="true"><div class="spinner-border text-primary" role="status"></div></div>
+  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

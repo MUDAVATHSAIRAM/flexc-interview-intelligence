@@ -1,0 +1,20 @@
+{% autoescape off %}Hello,
+
+An interview has been scheduled:
+
+Position: {{ position }}
+{% if recipient_type == "interviewer" %}Candidate: {{ candidate }}
+{% endif %}Round: {{ round }}
+Date: {{ date }}
+Time: {{ start }}{% if end %}-{{ end }}{% endif %} ({{ time_zone }})
+Mode: {{ mode }}
+{% if meeting_link %}Meeting link: {{ meeting_link }}
+{% endif %}{% if location %}Location: {{ location }}
+{% endif %}{% if link %}
+Open: {{ link }}
+{% endif %}
+Regards,
+FlexC HR
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

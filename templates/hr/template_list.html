@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Evaluation templates</h1><p class="page-subtitle">Role-specific competency matrices. Published versions are immutable; history is preserved.</p></div>
+  {% if can_manage %}<a href="{% url 'evaluations:template_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Create template</a>{% endif %}</div>
+<div class="card">
+  <div class="card-body border-bottom"><form class="filter-bar" method="get">
+    <select name="role" class="form-select" data-autosubmit aria-label="Job role"><option value="">All job roles</option>{% for r in roles %}<option value="{{ r.pk }}" {% if request.GET.role == r.pk|stringformat:"s" %}selected{% endif %}>{{ r.name }}</option>{% endfor %}</select>
+    <select name="status" class="form-select" data-autosubmit aria-label="Status"><option value="">All</option><option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Inactive</option></select>
+  </form></div>
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>Template</th><th>Job role</th><th>Published version</th><th>Versions</th><th>Requisitions</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>{% for t in templates %}{% with pv=t.published_version dv=t.draft_version %}
+      <tr><td><a href="{% url 'evaluations:builder' t.pk %}" class="fw-semibold">{{ t.name }}</a>{% if not t.is_official %} <span class="badge text-bg-warning">Draft – requires HR approval</span>{% endif %}</td>
+        <td>{{ t.job_role }}</td><td>{% if pv %}v{{ pv.version }} <span class="small-muted">({{ pv.competencies.count }} competencies)</span>{% else %}<span class="small-muted">None</span>{% endif %}{% if dv %} <span class="badge text-bg-light border">Draft v{{ dv.version }}</span>{% endif %}</td>
+        <td>{{ t.version_count }}</td><td>{{ t.req_count }}</td><td>{% if t.is_active %}{% status_badge "ACTIVE" %}{% else %}{% status_badge "INACTIVE" %}{% endif %}</td>
+        <td class="text-end text-nowrap"><a href="{% url 'evaluations:builder' t.pk %}" class="btn btn-sm btn-light">{% if can_manage %}Open builder{% else %}View{% endif %}</a>
+          {% if can_manage %}<a href="{% url 'evaluations:template_edit' t.pk %}" class="btn btn-sm btn-light" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+          <form method="post" action="{% url 'evaluations:template_toggle' t.pk %}" class="d-inline" data-confirm="{% if t.is_active %}Deactivate this template? Existing requisitions keep using it.{% else %}Activate this template?{% endif %}">{% csrf_token %}<button class="btn btn-sm btn-light">{% if t.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>{% endif %}</td></tr>
+    {% endwith %}{% empty %}<tr><td colspan="7">{% include "components/empty.html" with icon="ui-checks-grid" text="No templates. Run: python manage.py load_initial_templates" %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

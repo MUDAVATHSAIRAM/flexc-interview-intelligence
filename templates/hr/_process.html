@@ -1,0 +1,6 @@
+<ol class="list-group list-group-numbered mb-3">
+{% for r in rounds %}{% if r.is_active %}
+<li class="list-group-item"><strong>{{ r.name }}</strong> · {{ r.interview_type }} · {{ r.template_version|default:"Needs configuration" }}
+<div class="small-muted">Minimum panel size {{ r.required_interviewers }} · Approval by {{ r.get_approval_role_display }}{% if r.feedback_hours %} · Feedback within {{ r.feedback_hours }} hours{% endif %}</div>
+{{ r.description|linebreaksbr }}</li>
+{% endif %}{% endfor %}</ol>

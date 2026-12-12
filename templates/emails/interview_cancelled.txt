@@ -1,0 +1,9 @@
+{% autoescape off %}Hello,
+
+The interview for {{ position }} ({{ round }}) on {{ date }} has been cancelled.
+{% if reason %}Reason: {{ reason }}
+{% endif %}
+FlexC HR will be in touch if a new interview is arranged.
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

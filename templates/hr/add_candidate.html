@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Add candidate</h1><p class="page-subtitle">Choose how the candidate should be registered. Both options create the same candidate record.</p></div></div>
+<div class="row g-3" style="max-width:900px">
+  <div class="col-md-6"><a class="choice-card" href="{% url 'invitations:invite_candidate' %}"><i class="bi bi-envelope-paper"></i>
+    <h2 class="h5 mt-2">Invite through email</h2><p class="text-muted mb-0">Send a secure, time-limited registration link. The candidate fills in their own details and uploads a resume.</p></a></div>
+  <div class="col-md-6"><a class="choice-card" href="{% url 'candidates:manual' %}"><i class="bi bi-person-vcard"></i>
+    <h2 class="h5 mt-2">Manual registration</h2><p class="text-muted mb-0">Enter the candidate's details yourself and upload their resume on their behalf.</p></a></div>
+</div>
+{% endblock %}

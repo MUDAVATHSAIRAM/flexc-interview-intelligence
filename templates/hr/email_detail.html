@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Email #{{ job.pk }} {% status_badge job.status %}</h1><p class="page-subtitle">{{ job.subject }}</p></div></div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header">Message</div><div class="card-body">
+    <dl class="dl-grid mb-3"><dt>To</dt><dd>{{ job.to_email }}</dd><dt>Template</dt><dd><code>{{ job.template_key }}</code></dd><dt>Scheduled</dt><dd>{{ job.scheduled_at|date:"d M Y H:i" }}</dd>
+      <dt>Attachments</dt><dd>{% for a in job.attachments %}{{ a.filename }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}</dd>{% if job.last_error %}<dt>Last error</dt><dd class="text-danger small">{{ job.last_error }}</dd>{% endif %}</dl>
+    {% if job.contains_secret %}<div class="alert alert-light border small mb-0"><i class="bi bi-shield-lock me-1"></i>Body hidden: this message contains a one-time secure link (redacted from storage after processing).</div>
+    {% else %}<pre class="bg-light p-3 rounded small mb-0" style="white-space:pre-wrap">{{ job.body_text }}</pre>{% endif %}</div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header">Delivery attempts</div><ul class="list-group list-group-flush">
+    {% for l in logs %}<li class="list-group-item small"><div class="d-flex justify-content-between"><span>Attempt {{ l.attempt }}</span>{% status_badge l.status %}</div><div class="small-muted">{{ l.created_at|date:"d M Y H:i:s" }} · {{ l.message }}</div></li>
+    {% empty %}<li class="list-group-item small-muted">No attempts yet.</li>{% endfor %}</ul></div></div>
+</div>
+{% endblock %}

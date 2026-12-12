@@ -1,0 +1,7 @@
+{% autoescape off %}{{ body }}
+
+{% if link %}Download the report (secure link, expires in {{ expires_hours }} hours, limited downloads):
+{{ link }}{% else %}The confidential assessment report is attached.{% endif %}
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

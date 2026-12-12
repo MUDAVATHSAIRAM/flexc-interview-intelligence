@@ -1,0 +1,7 @@
+{% autoescape off %}Hello,
+
+{{ interviewer }} has submitted {{ round }} feedback for {{ candidate }}.
+View: {{ link }}
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

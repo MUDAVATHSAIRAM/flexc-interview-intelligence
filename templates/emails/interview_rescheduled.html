@@ -1,0 +1,10 @@
+{% extends "emails/_base.html" %}{% block body %}<p>Hello,</p><p>An interview has been <strong>rescheduled</strong>. The updated details are:</p><table style="border-collapse:collapse;margin:12px 0;font-size:14px;">
+<tr><td style="padding:4px 12px 4px 0;color:#6b7280;">Position</td><td>{{ position }}</td></tr>
+{% if recipient_type == "interviewer" %}<tr><td style="padding:4px 12px 4px 0;color:#6b7280;">Candidate</td><td>{{ candidate }}</td></tr>{% endif %}
+<tr><td style="padding:4px 12px 4px 0;color:#6b7280;">Round</td><td>{{ round }}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#6b7280;">Date</td><td>{{ date }}</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#6b7280;">Time</td><td>{{ start }}{% if end %}–{{ end }}{% endif %} ({{ time_zone }})</td></tr>
+<tr><td style="padding:4px 12px 4px 0;color:#6b7280;">Mode</td><td>{{ mode }}</td></tr>
+{% if meeting_link %}<tr><td style="padding:4px 12px 4px 0;color:#6b7280;">Meeting link</td><td><a href="{{ meeting_link }}">{{ meeting_link }}</a></td></tr>{% endif %}
+{% if location %}<tr><td style="padding:4px 12px 4px 0;color:#6b7280;">Location</td><td>{{ location }}</td></tr>{% endif %}
+</table><p>Regards,<br>FlexC HR</p>{% endblock %}

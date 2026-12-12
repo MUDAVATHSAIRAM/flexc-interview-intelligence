@@ -1,0 +1,12 @@
+{% autoescape off %}Hello,
+
+{{ invited_by }} has invited you to join FlexC Interview Intelligence as an interviewer.
+Activate your account (link expires {{ expires_at|date:"d M Y, H:i T" }}, single use):
+
+{{ link }}
+
+Regards,
+FlexC HR
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

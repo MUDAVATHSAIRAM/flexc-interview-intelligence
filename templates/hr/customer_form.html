@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><h1 class="page-title">{% if customer %}Edit {{ customer.name }}{% else %}Add customer{% endif %}</h1></div>
+<div class="card" style="max-width:860px"><div class="card-body">
+  <form method="post" novalidate>{% csrf_token %}{% include "components/form_fields.html" %}
+    <div class="d-flex gap-2"><button class="btn btn-primary">Save customer</button><a href="{% if customer %}{% url 'customers:detail' customer.pk %}{% else %}{% url 'customers:list' %}{% endif %}" class="btn btn-light">Cancel</a></div>
+  </form>
+</div></div>
+{% endblock %}

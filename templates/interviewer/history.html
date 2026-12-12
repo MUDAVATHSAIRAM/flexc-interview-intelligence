@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Submitted assessments</h1><p class="page-subtitle">Read-only history of your submitted evaluations.</p></div></div>
+<div class="card">
+  <div class="card-body border-bottom"><form class="filter-bar" method="get">{% include "components/search_bar.html" with placeholder="Search candidate or position…" %}<button class="btn btn-outline-primary">Search</button></form></div>
+  <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Candidate</th><th>Interview round</th><th>Submission date</th><th>Recommendation</th><th></th></tr></thead><tbody>
+  {% for f in page %}<tr><td class="fw-semibold">{{ f.assignment.application.candidate.display_name }}<div class="small-muted fw-normal">{{ f.assignment.application.requisition.title }}</div></td><td>{{ f.assignment.round }}</td><td class="small">{{ f.submitted_at|date:"d M Y H:i" }}</td><td>{% status_badge f.recommendation f.get_recommendation_display %}</td>
+    <td class="text-end"><a href="{% url 'evaluations:feedback_detail' f.pk %}" class="btn btn-sm btn-light">View details</a></td></tr>
+  {% empty %}<tr><td colspan="5">{% include "components/empty.html" with icon="clock-history" text="No submitted assessments yet." %}</td></tr>{% endfor %}</tbody></table></div>
+  {% include "components/pagination.html" %}
+</div>
+{% endblock %}

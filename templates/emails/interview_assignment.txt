@@ -1,0 +1,11 @@
+{% autoescape off %}Hi {{ name }},
+
+You have been assigned to interview {{ candidate }} for {{ position }} ({{ round }}).
+Feedback due: {{ due_at|date:"d M Y, H:i T" }}
+
+View assignment: {{ link }}
+
+FlexC HR
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">{% if report_type == 'INTERNAL' %}Internal report preview{% else %}Customer report preview{% endif %}</h1><p class="page-subtitle">This is exactly the content that will be rendered into the PDF.</p></div>
+  <div class="d-flex gap-2"><form method="post" action="{% url 'reports:generate' application.pk %}">{% csrf_token %}<input type="hidden" name="report_type" value="{{ report_type }}"><button class="btn btn-primary"><i class="bi bi-file-earmark-pdf me-1"></i>Generate PDF</button></form>
+  <a href="{% url 'reports:application' application.pk %}" class="btn btn-light">Back</a></div></div>
+{% if report_type == 'INTERNAL' %}<div class="alert alert-danger py-2 small"><i class="bi bi-shield-lock me-1"></i>CONFIDENTIAL – internal FlexC report. Never share with customers.</div>{% endif %}
+<div class="report-preview">{{ report_html|safe }}</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Assign interviewers</h1><p class="page-subtitle">{{ application.candidate.display_name }} · {{ application.requisition.title }} ({{ application.requisition.job_role }})</p></div></div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "components/form_errors.html" %}
+      <div class="form-section"><h2>Round & deadline</h2><div class="row">
+        <div class="col-md-6">{% with field=form.round %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-md-6">{% with field=form.feedback_due_at %}{% include "components/field.html" %}{% endwith %}</div></div></div>
+      <div class="form-section"><h2>Active interviewers <span class="small-muted fw-normal">(select one or more)</span></h2>
+        {% for e in form.interviewers.errors %}<div class="alert alert-danger py-2">{{ e }}</div>{% endfor %}
+        <div class="table-responsive"><table class="table table-hover"><thead><tr><th></th><th>Interviewer</th><th>Expertise</th><th>Current workload</th></tr></thead><tbody>
+        {% for choice in form.interviewers %}{% with u=workload|get_item:choice.data.value.value %}
+          <tr><td>{{ choice.tag }}</td><td><label for="{{ choice.id_for_label }}" class="fw-semibold">{{ choice.choice_label }}</label><div class="small-muted">{{ u.profile.designation }} · {{ u.get_role_display }}</div></td>
+            <td>{% for e in u.expertise.all %}<span class="badge bg-primary-soft text-primary me-1 mb-1">{{ e.skill }}</span>{% endfor %}</td>
+            <td><span class="badge {% if u.active_count >= 5 %}text-bg-danger{% elif u.active_count >= 3 %}text-bg-warning{% else %}text-bg-success{% endif %}">{{ u.active_count }} active</span></td></tr>
+        {% endwith %}{% empty %}<tr><td colspan="4">{% include "components/empty.html" with icon="person-x" text="No active interviewers. Invite one first." %}</td></tr>{% endfor %}
+        </tbody></table></div></div>
+      <div class="form-section"><h2>Assigned competencies <span class="small-muted fw-normal">(optional focus areas)</span></h2>
+        <div class="row">{% for choice in form.competencies %}<div class="col-md-6"><div class="form-check">{{ choice.tag }}<label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label></div></div>{% endfor %}</div></div>
+      <div class="d-flex gap-2"><button class="btn btn-primary"><i class="bi bi-save me-1"></i>Save assignments</button><a href="{% url 'candidates:detail' application.pk %}" class="btn btn-light">Cancel</a></div>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-header"><i class="bi bi-stars text-accent me-1"></i>Recommended interviewers</div><ul class="list-group list-group-flush">
+      {% for r in recommendations %}<li class="list-group-item"><div class="d-flex justify-content-between"><span class="fw-semibold">{{ r.user }}</span><span class="small-muted">{{ r.workload }} active</span></div>
+        <div class="small-muted">{% if r.matches %}Matches: {{ r.matches|join:", " }}{% else %}No direct skill match{% endif %}</div></li>
+      {% empty %}<li class="list-group-item small-muted">No interviewers available.</li>{% endfor %}</ul>
+      <div class="card-body small-muted border-top">Rule-based: skill overlap with the requisition and candidate, balanced against current workload.</div></div>
+    <div class="card"><div class="card-header">Current assignments</div><ul class="list-group list-group-flush">
+      {% for a in assignments %}<li class="list-group-item d-flex justify-content-between"><span>{{ a.interviewer }}<div class="small-muted">{{ a.round }}</div></span>{% status_badge a.feedback_status %}</li>
+      {% empty %}<li class="list-group-item small-muted">None yet.</li>{% endfor %}</ul></div>
+  </div>
+</div>
+{% endblock %}

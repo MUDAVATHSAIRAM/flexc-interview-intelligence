@@ -1,0 +1,8 @@
+{% autoescape off %}Hello,
+
+All interviewer feedback for {{ candidate }} ({{ position }}) has been submitted. The consolidated assessment is ready for review and approval.
+
+{{ link }}
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

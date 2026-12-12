@@ -1,0 +1,20 @@
+{% extends "base_public.html" %}
+{% block title %}Sign in · FlexC Interview Intelligence{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body p-4">
+  <h1 class="h4 fw-bold mb-1">Welcome back</h1>
+  <p class="text-muted mb-4">Sign in with your FlexC employee account.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "components/form_errors.html" %}
+    {% with field=form.email %}{% include "components/field.html" %}{% endwith %}
+    {% with field=form.password %}{% include "components/field.html" %}{% endwith %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      {% with field=form.remember_me %}<div class="form-check mb-0">{{ field }}<label class="form-check-label small" for="{{ field.id_for_label }}">{{ field.label }}</label></div>{% endwith %}
+      <a href="{% url 'accounts:password_reset' %}" class="small">Forgot password?</a>
+    </div>
+    <button class="btn btn-primary w-100 py-2" type="submit"><i class="bi bi-box-arrow-in-right me-1"></i>Sign in</button>
+  </form>
+</div></div>
+{% endblock %}

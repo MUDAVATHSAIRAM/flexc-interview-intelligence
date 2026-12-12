@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Final assessment approval</h1><p class="page-subtitle">{{ application.candidate.display_name }} · {{ application.requisition.title }} · Assessment v{{ assessment.version }}</p></div></div>
+<div class="alert alert-info d-flex gap-2"><i class="bi bi-info-circle"></i><div>Values are pre-filled from submitted interviewer averages as a starting point only. Every value and the final recommendation are your decision. The customer report uses only the approved fields below — internal remarks are never included.</div></div>
+<div class="card card-body mb-3">{% include "reports/_rounds.html" with result=data only %}</div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <form method="post" novalidate>{% csrf_token %}{% include "components/form_errors.html" %}
+      <div class="form-section"><h2>Consolidated ratings (1–5)</h2><div class="row">
+        <div class="col-md-3">{% with field=form.overall_technical %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-md-3">{% with field=form.hands_on %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-md-3">{% with field=form.communication %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-md-3">{% with field=form.role_suitability %}{% include "components/field.html" %}{% endwith %}</div></div></div>
+      <div class="form-section"><h2>Customer-facing content</h2>
+        {% with field=form.profile_summary %}{% include "components/field.html" %}{% endwith %}
+        {% with field=form.approved_strengths %}{% include "components/field.html" %}{% endwith %}
+        {% with field=form.approved_improvements %}{% include "components/field.html" %}{% endwith %}
+        {% with field=form.customer_recommendation %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="form-section"><h2>Decision</h2><div class="row">
+        <div class="col-md-5">{% with field=form.recommendation %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-12">{% with field=form.justification %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-12">{% with field=form.confirm %}{% include "components/field.html" %}{% endwith %}</div></div></div>
+      <div class="sticky-actions d-flex gap-2"><button class="btn btn-primary" data-confirm="Approve this final assessment? It will be locked and used for customer reports."><i class="bi bi-patch-check me-1"></i>Approve final assessment</button>
+        <a href="{% url 'assessments:consolidated' application.pk %}" class="btn btn-light">Back</a></div>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-header">Consolidated competency ratings</div><ul class="list-group list-group-flush">
+      {% for c in data.competencies %}<li class="list-group-item d-flex justify-content-between small"><span>{{ c.name }}{% if c.disagreement %} <i class="bi bi-exclamation-triangle text-accent" title="Disagreement"></i>{% endif %}</span><span class="fw-semibold">{{ c.average|fmt_rating }}</span></li>{% endfor %}
+      <li class="list-group-item d-flex justify-content-between"><strong>Weighted overall</strong><strong>{{ data.weighted_overall|fmt_rating }}</strong></li></ul></div>
+    <div class="card"><div class="card-header">Individual recommendations</div><ul class="list-group list-group-flush">
+      {% for i in data.interviewers %}<li class="list-group-item small"><div class="d-flex justify-content-between"><span>{{ i.interviewer }}</span>{% if i.recommendation %}{% status_badge i.recommendation i.recommendation_label %}{% endif %}</div><div class="small-muted">{{ i.decision_reason|truncatechars:120 }}</div></li>{% endfor %}</ul></div>
+  </div>
+</div>
+{% endblock %}

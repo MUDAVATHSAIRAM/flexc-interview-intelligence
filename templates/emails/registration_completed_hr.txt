@@ -1,0 +1,7 @@
+{% autoescape off %}Hello,
+
+{{ candidate }} completed registration for {{ requisition }}.
+Review: {{ link }}
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

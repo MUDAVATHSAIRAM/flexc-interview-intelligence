@@ -1,0 +1,7 @@
+/* On-screen report previews (PDF styles live inside the PDF templates). */
+.report-preview { background: var(--flexc-card); border: 1px solid var(--flexc-border); border-radius: var(--flexc-radius); padding: 2rem; max-width: 900px; overflow-x: auto; margin: 0 auto; box-shadow: var(--flexc-shadow); }
+.report-preview .pdf-only { display: none; }
+.report-preview table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+.report-preview th, .report-preview td { border: 1px solid var(--flexc-border); padding: .45rem .6rem; text-align: left; font-size: .85rem; }
+.report-preview th { background: var(--flexc-subtle); }
+.report-preview h1 { font-size: 1.4rem; } .report-preview h2 { font-size: 1.1rem; margin-top: 1.25rem; color: var(--flexc-primary); }

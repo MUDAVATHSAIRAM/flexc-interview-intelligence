@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mx-auto" style="max-width:560px"><div class="card-body text-center p-5">
+  <i class="bi bi-check-circle-fill text-success" style="font-size:3rem"></i>
+  <h1 class="h4 fw-bold mt-3">Feedback submitted</h1>
+  <p class="text-muted">Your evaluation is locked and HR has been notified.</p>
+  {% if round_status == "AWAITING_APPROVAL" %}
+    <p>Interview completed. The round is awaiting approval from {{ feedback.assignment.round.get_approval_role_display }}.</p>
+  {% elif round_status == "FEEDBACK_PENDING" %}
+    <p>Interview completed. The round will go for review after the remaining interviewers submit their feedback.</p>
+  {% endif %}
+  <dl class="dl-grid text-start mx-auto my-4" style="max-width:360px">
+    <dt>Candidate</dt><dd>{{ feedback.assignment.application.candidate.display_name }}</dd>
+    <dt>Candidate reference</dt><dd>{{ feedback.assignment.application.reference }}</dd>
+    <dt>Round</dt><dd>{{ feedback.assignment.round }}</dd>
+    <dt>Submitted</dt><dd>{{ feedback.submitted_at|date:"d M Y, H:i:s T" }}</dd></dl>
+  <div class="d-flex gap-2 justify-content-center"><a href="{% url 'dashboard:home' %}" class="btn btn-primary">Return to dashboard</a><a href="{% url 'evaluations:feedback_detail' feedback.pk %}" class="btn btn-light">View submission</a></div>
+</div></div>
+{% endblock %}

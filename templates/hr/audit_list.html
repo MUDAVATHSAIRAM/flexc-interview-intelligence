@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Audit history</h1><p class="page-subtitle">Append-only record of authorised changes. Secrets and tokens are never logged.</p></div></div>
+<div class="card">
+  <div class="card-body border-bottom"><form class="filter-bar" method="get">{% include "components/search_bar.html" with placeholder="Search action, record, user…" %}
+    <select name="action" class="form-select" data-autosubmit aria-label="Area"><option value="">All areas</option>{% for p in prefixes %}<option value="{{ p }}" {% if request.GET.action == p %}selected{% endif %}>{{ p|capfirst }}</option>{% endfor %}</select>
+    <input type="date" name="date_from" value="{{ request.GET.date_from }}" class="form-control" aria-label="From date"><input type="date" name="date_to" value="{{ request.GET.date_to }}" class="form-control" aria-label="To date">
+    <button class="btn btn-outline-primary">Filter</button></form></div>
+  <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Affected record</th><th>Change details</th><th>IP</th></tr></thead><tbody>
+  {% for a in page %}<tr><td class="small text-nowrap">{{ a.timestamp|date:"d M Y H:i:s" }}</td><td class="small">{{ a.user|default:"System / public" }}</td><td><code class="small">{{ a.action }}</code></td>
+    <td class="small">{{ a.object_type }}{% if a.object_id %} #{{ a.object_id }}{% endif %}<div class="small-muted">{{ a.object_repr|truncatechars:50 }}</div></td>
+    <td class="small">{% for k, v in a.detail.items %}<div><span class="text-muted">{{ k }}:</span> {{ v|truncatechars:80 }}</div>{% endfor %}</td><td class="small">{{ a.ip_address|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="6">{% include "components/empty.html" with icon="shield" text="No audit entries." %}</td></tr>{% endfor %}</tbody></table></div>
+  {% include "components/pagination.html" %}
+</div>
+{% endblock %}

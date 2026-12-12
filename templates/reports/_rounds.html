@@ -1,0 +1,11 @@
+{% load flexc %}
+{% if result.rounds %}
+<h2>Interview process</h2>
+<p>{{ result.rounds|length }} configured · {{ result.conducted }} conducted · {{ result.approved }} approved{% if result.rejection_stage %} · Rejection stage {{ result.rejection_stage }}{% endif %}</p>
+{% for r in result.rounds %}
+<h3>{{ r.name }} · {{ r.status }}{% if r.score %} · {{ r.score|fmt_rating }} / 5{% endif %}</h3>
+{% if r.customer_summary %}<p class="pre">{{ r.customer_summary }}</p>{% endif %}
+{% for d in r.history %}<p>{{ d.status }} · {{ d.by }} · {{ d.when|slice:":10" }} · {{ d.reason }}</p>{% endfor %}
+{% if r.competencies %}<p>{% for c in r.competencies %}{{ c.name }} {{ c.average|fmt_rating }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+{% endfor %}
+{% endif %}

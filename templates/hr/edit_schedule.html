@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Manage interview {% status_badge schedule.status %}</h1><p class="page-subtitle">{{ application.candidate.display_name }} · {{ schedule.round }}</p></div></div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header">Reschedule interview</div><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}{% include "components/form_fields.html" %}
+      <button class="btn btn-primary">Save & notify</button></form></div></div></div>
+  <div class="col-lg-5">
+    {% if schedule.status == 'SCHEDULED' %}
+    <div class="card mb-3">
+      <div class="card-header">Scheduled interview</div>
+      <div class="card-body">
+        <p class="fw-semibold">{{ schedule.interview_date|date:"d M Y" }} · {{ schedule.start_time|time:"H:i" }}–{{ schedule.end_time|time:"H:i" }} {{ schedule.time_zone }}</p>
+        <p class="small">The first submitted evaluation marks this interview completed automatically. You can also record completion here. Review the round in Round Approvals once all interviewers have submitted.</p>
+        <form method="post" action="{% url 'interviews:complete_schedule' schedule.pk %}" data-confirm="Has this interview finished? Mark it as completed?">{% csrf_token %}
+          <button id="completeInterview" class="btn btn-outline-success w-100" {% if not schedule.has_started %}disabled{% endif %}><i class="bi bi-check2-circle me-1"></i>Mark as completed</button>
+          {% if not schedule.has_started %}
+            <div id="startNotice" class="small-muted mt-2" role="status">Available from {{ schedule.start_time|time:"H:i" }} {{ schedule.time_zone }} on {{ schedule.interview_date|date:"d M Y" }}.</div>
+            <noscript>Refresh this page at the scheduled start.</noscript>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+    <div class="card mb-3"><div class="card-header text-danger">Cancel interview</div><div class="card-body">
+      <form method="post" action="{% url 'interviews:cancel_schedule' schedule.pk %}" data-confirm="Cancel this interview and notify everyone?">{% csrf_token %}
+        {% with form=cancel_form %}{% for field in form.visible_fields %}{% include "components/field.html" %}{% endfor %}{% endwith %}
+        <button class="btn btn-outline-danger">Cancel interview</button></form></div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  // Use the server's time to avoid depending on the browser's clock or zone.
+  (() => {
+    const button = document.getElementById("completeInterview");
+    if (!button?.disabled) return;
+    const wait = (Number("{{ schedule.start_at|date:'U' }}") - Number("{% now 'U' %}")) * 1000;
+    const start = performance.now() + wait;
+    function update() {
+      const remaining = start - performance.now();
+      if (remaining > 0) {
+        setTimeout(update, Math.min(remaining, 60000));
+        return;
+      }
+      button.disabled = false;
+      document.getElementById("startNotice")?.remove();
+    }
+    update();
+  })();
+</script>
+{% endblock %}

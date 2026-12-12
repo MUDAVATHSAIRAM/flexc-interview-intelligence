@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header">
+  <div class="d-flex align-items-center gap-3"><span class="avatar" style="width:52px;height:52px">{{ interviewer.initials }}</span>
+    <div><h1 class="page-title">{{ interviewer.get_full_name|default:interviewer.email }}
+      {% if interviewer.is_active %}{% status_badge "ACTIVE" %}{% elif awaiting_activation %}{% status_badge "PENDING" "Invitation pending" %}{% else %}{% status_badge "INACTIVE" "Deactivated" %}{% endif %}</h1>
+      <p class="page-subtitle">{{ interviewer.email }} · {{ profile.designation|default:"—" }} · {{ interviewer.get_role_display }}</p></div></div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'interviewers:edit' interviewer.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit profile</a>
+    {% if awaiting_activation %}
+      <form method="post" action="{% url 'invitations:interviewer_resend' interviewer.pk %}" data-confirm="Resend invitation? The previous link stops working.">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-primary"><i class="bi bi-arrow-repeat me-1"></i>Resend invitation</button></form>
+    {% else %}
+      <form method="post" action="{% url 'interviewers:toggle' interviewer.pk %}" data-confirm="{% if interviewer.is_active %}Deactivate this interviewer? Access is disabled immediately; all historical assessments are preserved.{% else %}Re-activate this interviewer?{% endif %}">{% csrf_token %}
+        <button class="btn {% if interviewer.is_active %}btn-outline-danger{% else %}btn-success{% endif %}">{% if interviewer.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>
+    {% endif %}
+  </div></div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">{% include "components/stat_card.html" with icon="list-task" value=active|length label="Active assignments" %}</div>
+  <div class="col-6 col-lg-3">{% include "components/stat_card.html" with icon="hourglass" tone="accent" value=pending|length label="Pending feedback" %}</div>
+  <div class="col-6 col-lg-3">{% include "components/stat_card.html" with icon="check2-all" tone="success" value=completed|length label="Completed assessments" %}</div>
+  <div class="col-6 col-lg-3">{% include "components/stat_card.html" with icon="clock" value=profile.max_weekly_interviews label="Max interviews / week" %}</div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-header">Personal information</div><div class="card-body"><dl class="dl-grid">
+      <dt>Phone</dt><dd>{{ profile.phone|default:"—" }}</dd><dt>Joined</dt><dd>{{ interviewer.date_joined|date:"d M Y" }}</dd>
+      <dt>Last activity</dt><dd>{{ interviewer.last_activity|date:"d M Y H:i"|default:"—" }}</dd>
+      {% if invitation %}<dt>Invitation</dt><dd>{% status_badge invitation.effective_status %} <span class="small-muted">expires {{ invitation.expires_at|date:"d M H:i" }}</span></dd>{% endif %}
+      <dt>Approver</dt><dd>{{ interviewer.can_approve_assessments|yesno:"Yes,No" }}</dd></dl></div></div>
+    <div class="card"><div class="card-header">Technical expertise</div><div class="card-body">
+      {% for e in interviewer.expertise.all %}<span class="badge bg-primary-soft text-primary me-1 mb-1">{{ e.skill }}</span>{% empty %}<span class="small-muted">No expertise recorded.</span>{% endfor %}</div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card mb-3"><div class="card-header">Assignment history</div>
+      <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Candidate</th><th>Round</th><th>Due</th><th>Feedback</th><th>Active</th></tr></thead><tbody>
+      {% for a in history %}<tr><td><a href="{% url 'candidates:detail' a.application_id %}">{{ a.application.candidate.display_name }}</a><div class="small-muted">{{ a.application.requisition.title }}</div></td><td>{{ a.round }}</td>
+        <td>{{ a.feedback_due_at|date:"d M Y" }}</td><td>{% status_badge a.feedback_status %}</td><td>{{ a.is_active|yesno:"Yes,Reassigned" }}</td></tr>
+      {% empty %}<tr><td colspan="5">{% include "components/empty.html" with icon="clipboard" text="No assignments yet." %}</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="card"><div class="card-header">Historical activity</div><div class="card-body"><ul class="timeline">
+      {% for a in activity %}<li><div class="small fw-semibold">{{ a.action_label }}</div><div class="small-muted">{{ a.object_repr|truncatechars:70 }} · {{ a.timestamp|date:"d M Y H:i" }}</div></li>
+      {% empty %}<li class="border-0 small-muted">No activity yet.</li>{% endfor %}</ul></div></div>
+  </div>
+</div>
+{% endblock %}

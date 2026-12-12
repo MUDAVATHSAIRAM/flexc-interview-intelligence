@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Panel lead dashboard</h1><p class="page-subtitle">Panels you lead. You also have {{ my_pending }} pending evaluation{{ my_pending|pluralize }} of your own.</p></div></div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">{% include "components/stat_card.html" with icon="people" value=stats.assigned label="Assigned candidates" %}</div>
+  <div class="col-6 col-lg-3">{% include "components/stat_card.html" with icon="check2-all" tone="success" value=stats.completed label="Completed panels" %}</div>
+  <div class="col-6 col-lg-3">{% include "components/stat_card.html" with icon="patch-question" tone="danger" value=stats.pending_approval label="Pending approvals" %}</div>
+  <div class="col-6 col-lg-3">{% include "components/stat_card.html" with icon="clipboard-data" tone="accent" value=stats.review label="Assessments requiring review" %}</div>
+</div>
+<div class="card"><div class="card-header">Candidates on your panels</div><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Candidate</th><th>Requisition</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>
+{% for a in applications %}<tr><td class="fw-semibold">{{ a.candidate.display_name }}</td><td>{{ a.requisition.code }} · {{ a.requisition.title }}</td><td>{% status_badge a.interview_status a.get_interview_status_display %} {% status_badge a.status a.get_status_display %}</td><td class="small">{{ a.updated_at|date:"d M Y" }}</td>
+  <td class="text-end"><a href="{% url 'candidates:detail' a.pk %}" class="btn btn-sm btn-primary">Review panel</a></td></tr>
+{% empty %}<tr><td colspan="5">{% include "components/empty.html" with icon="diagram-3" text="No panels assigned to you yet." %}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

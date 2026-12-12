@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Manual candidate registration</h1><p class="page-subtitle">Fields marked * are required. Resumes must be unprotected PDFs.</p></div></div>
+{% if duplicates %}
+<div class="alert alert-warning"><strong><i class="bi bi-people me-1"></i>Possible duplicates</strong>
+  <ul class="mb-0 mt-2">{% for c in duplicates %}<li>{{ c.reference }} – {{ c.display_name }} ({{ c.email }}{% if c.phone %}, {{ c.phone }}{% endif %}) · {{ c.applications.count }} application(s)</li>{% endfor %}</ul></div>
+{% endif %}
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  {% include "components/form_errors.html" %}
+  <div class="form-section"><h2>Candidate details</h2><div class="row">
+    <div class="col-md-6">{% with field=form.full_name %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-6">{% with field=form.email %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-6">{% with field=form.phone %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-3">{% with field=form.total_experience_years %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-3">{% with field=form.relevant_experience_years %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-6">{% with field=form.current_company %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-6">{% with field=form.current_designation %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-12">{% with field=form.technical_skills %}{% include "components/field.html" %}{% endwith %}</div>
+  </div></div>
+  <div class="form-section"><h2>Application</h2><div class="row">
+    <div class="col-md-6">{% with field=form.requisition %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-6">{% with field=form.resume %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-12">{% with field=form.hr_notes %}{% include "components/field.html" %}{% endwith %}</div>
+    {% if duplicates %}<div class="col-12">{% with field=form.confirm_duplicate %}{% include "components/field.html" %}{% endwith %}</div>{% endif %}
+  </div></div>
+  <div class="d-flex gap-2"><button class="btn btn-primary"><i class="bi bi-save me-1"></i>Save candidate</button><a href="{% url 'candidates:add' %}" class="btn btn-light">Cancel</a></div>
+</form>
+{% endblock %}

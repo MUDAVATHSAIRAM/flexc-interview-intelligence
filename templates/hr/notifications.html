@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Notification center</h1><p class="page-subtitle">{{ unread_notifications }} unread</p></div>
+  <form method="post" action="{% url 'notifications:mark_all_read' %}">{% csrf_token %}<button class="btn btn-outline-primary" {% if not unread_notifications %}disabled{% endif %}><i class="bi bi-check2-all me-1"></i>Mark all as read</button></form></div>
+<div class="card">
+  <div class="card-body border-bottom"><form class="filter-bar" method="get">
+    <select name="category" class="form-select" data-autosubmit aria-label="Category"><option value="">All categories</option>{% for v, l in categories %}<option value="{{ v }}" {% if category == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <div class="form-check ms-2"><input class="form-check-input" type="checkbox" name="unread" value="1" id="unreadOnly" data-autosubmit {% if request.GET.unread %}checked{% endif %}><label class="form-check-label" for="unreadOnly">Unread only</label></div>
+  </form></div>
+  <ul class="list-group list-group-flush">
+  {% for n in page %}
+    <li class="list-group-item d-flex gap-3 align-items-start {% if not n.is_read %}bg-primary-soft{% endif %}">
+      <i class="bi bi-{{ n.icon }} fs-5 text-primary mt-1"></i>
+      <div class="flex-grow-1"><div class="fw-semibold">{% if n.link_url %}<a href="{{ n.link_url }}">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}</div>
+        <div class="small">{{ n.message }}</div><div class="small-muted">{{ n.get_category_display }} · {{ n.created_at|date:"d M Y H:i" }}</div></div>
+      {% if not n.is_read %}<form method="post" action="{% url 'notifications:mark_read' n.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm btn-light">Mark as read</button></form>{% endif %}
+    </li>
+  {% empty %}<li class="list-group-item">{% include "components/empty.html" with icon="bell-slash" text="No notifications." %}</li>{% endfor %}
+  </ul>
+  {% include "components/pagination.html" %}
+</div>
+{% endblock %}

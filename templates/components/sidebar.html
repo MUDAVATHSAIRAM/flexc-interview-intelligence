@@ -1,0 +1,48 @@
+{% load static %}{% with ns=request.resolver_match.namespace un=request.resolver_match.url_name %}
+<nav class="sidebar" aria-label="Main navigation">
+  <a class="sidebar-brand" href="{% url 'dashboard:home' %}">
+    <img src="{% static 'images/flexc-logo.png' %}" alt="FlexC logo">
+    <span class="brand-text"><span class="d-block fw-semibold small text-dark">Interview</span><span class="brand-sub">Intelligence</span></span>
+  </a>
+  <div class="sidebar-nav">
+    {% if is_hr %}
+      <div class="sidebar-section">Overview</div>
+      <a class="sidebar-link {% if un == 'hr' %}active{% endif %}" href="{% url 'dashboard:hr' %}"><i class="bi bi-grid-1x2"></i><span class="label">Dashboard</span></a>
+      <a class="sidebar-link {% if ns == 'analytics' %}active{% endif %}" href="{% url 'analytics:dashboard' %}"><i class="bi bi-graph-up"></i><span class="label">Analytics</span></a>
+      <div class="sidebar-section">Recruitment</div>
+      <a class="sidebar-link {% if ns == 'customers' %}active{% endif %}" href="{% url 'customers:list' %}"><i class="bi bi-building"></i><span class="label">Customers</span></a>
+      <a class="sidebar-link {% if ns == 'requisitions' %}active{% endif %}" href="{% url 'requisitions:list' %}"><i class="bi bi-briefcase"></i><span class="label">Job requisitions</span></a>
+      <a class="sidebar-link {% if ns == 'candidates' %}active{% endif %}" href="{% url 'candidates:list' %}"><i class="bi bi-people"></i><span class="label">Candidates</span></a>
+      <a class="sidebar-link {% if ns == 'invitations' and un != 'invite_interviewer' %}active{% endif %}" href="{% url 'invitations:candidate_list' %}"><i class="bi bi-envelope-paper"></i><span class="label">Invitations</span></a>
+      <a class="sidebar-link {% if ns == 'interviewers' or un == 'invite_interviewer' %}active{% endif %}" href="{% url 'interviewers:list' %}"><i class="bi bi-person-badge"></i><span class="label">Interviewers</span></a>
+      <div class="sidebar-section">Interviews</div>
+      {% if user_can_approve %}<a class="sidebar-link {% if un == 'approvals' or un == 'review' %}active{% endif %}" href="{% url 'interviews:approvals' %}"><i class="bi bi-patch-check"></i><span class="label">Round Approvals</span></a>{% endif %}
+      <a class="sidebar-link {% if un == 'calendar' %}active{% endif %}" href="{% url 'interviews:calendar' %}"><i class="bi bi-calendar3"></i><span class="label">Interview calendar</span></a>
+      <a class="sidebar-link {% if un == 'feedback_tracking' %}active{% endif %}" href="{% url 'interviews:feedback_tracking' %}"><i class="bi bi-clipboard-data"></i><span class="label">Feedback tracking</span></a>
+      <div class="sidebar-section">Assessments</div>
+      <a class="sidebar-link {% if ns == 'reports' and un != 'delivery_history' %}active{% endif %}" href="{% url 'reports:dashboard' %}"><i class="bi bi-file-earmark-pdf"></i><span class="label">Reports</span></a>
+      <a class="sidebar-link {% if un == 'delivery_history' %}active{% endif %}" href="{% url 'reports:delivery_history' %}"><i class="bi bi-send-check"></i><span class="label">Delivery history</span></a>
+      <div class="sidebar-section">Configuration</div>
+      <a class="sidebar-link {% if ns == 'evaluations' %}active{% endif %}" href="{% url 'evaluations:template_list' %}"><i class="bi bi-ui-checks-grid"></i><span class="label">Evaluation templates</span></a>
+      <a class="sidebar-link {% if un == 'automation' %}active{% endif %}" href="{% url 'notifications:automation' %}"><i class="bi bi-lightning-charge"></i><span class="label">Automation</span></a>
+      {% if is_admin %}<a class="sidebar-link {% if un == 'email' %}active{% endif %}" href="{% url 'notifications:email' %}"><i class="bi bi-envelope-at"></i><span class="label">Email configuration</span></a>{% endif %}
+      <a class="sidebar-link {% if un == 'email_logs' or un == 'email_detail' %}active{% endif %}" href="{% url 'notifications:email_logs' %}"><i class="bi bi-inbox"></i><span class="label">Email logs</span></a>
+      <a class="sidebar-link {% if ns == 'audit' %}active{% endif %}" href="{% url 'audit:list' %}"><i class="bi bi-shield-check"></i><span class="label">Audit history</span></a>
+      {% if is_admin %}<a class="sidebar-link {% if ns == 'core' %}active{% endif %}" href="{% url 'core:system' %}"><i class="bi bi-sliders"></i><span class="label">System administration</span></a>{% endif %}
+    {% else %}
+      <div class="sidebar-section">Workspace</div>
+      {% if is_panel_lead %}
+        <a class="sidebar-link {% if un == 'panel' %}active{% endif %}" href="{% url 'dashboard:panel' %}"><i class="bi bi-diagram-3"></i><span class="label">Panel dashboard</span></a>
+      {% endif %}
+      <a class="sidebar-link {% if un == 'interviewer' %}active{% endif %}" href="{% url 'dashboard:interviewer' %}"><i class="bi bi-grid-1x2"></i><span class="label">{% if is_panel_lead %}My interviews{% else %}Dashboard{% endif %}</span></a>
+      <a class="sidebar-link {% if un == 'my_assignments' or un == 'assigned_detail' or un == 'evaluate' %}active{% endif %}" href="{% url 'interviews:my_assignments' %}"><i class="bi bi-person-lines-fill"></i><span class="label">Assigned candidates</span></a>
+      {% if user_can_approve %}<a class="sidebar-link {% if un == 'approvals' or un == 'review' %}active{% endif %}" href="{% url 'interviews:approvals' %}"><i class="bi bi-patch-check"></i><span class="label">Round Approvals</span></a>{% endif %}
+      <a class="sidebar-link {% if un == 'calendar' %}active{% endif %}" href="{% url 'interviews:calendar' %}"><i class="bi bi-calendar3"></i><span class="label">Interview calendar</span></a>
+      <a class="sidebar-link {% if un == 'history' %}active{% endif %}" href="{% url 'evaluations:history' %}"><i class="bi bi-clock-history"></i><span class="label">Submitted assessments</span></a>
+    {% endif %}
+    <div class="sidebar-section">Account</div>
+    <a class="sidebar-link {% if ns == 'notifications' and un == 'center' %}active{% endif %}" href="{% url 'notifications:center' %}"><i class="bi bi-bell"></i><span class="label">Notifications</span>{% if unread_notifications %}<span class="badge rounded-pill bg-accent-soft text-accent ms-auto label">{{ unread_notifications }}</span>{% endif %}</a>
+    <a class="sidebar-link {% if un == 'profile' %}active{% endif %}" href="{% url 'accounts:profile' %}"><i class="bi bi-person-circle"></i><span class="label">My profile</span></a>
+  </div>
+</nav>
+{% endwith %}

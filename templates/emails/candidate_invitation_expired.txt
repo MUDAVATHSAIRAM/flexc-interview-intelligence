@@ -1,0 +1,9 @@
+{% autoescape off %}Hello,
+
+Your registration link for {{ position }} has expired. If you are still interested, please contact the FlexC HR team to request a new invitation.
+
+Regards,
+FlexC HR
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

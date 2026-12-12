@@ -1,0 +1,26 @@
+{% extends "base_public.html" %}
+{% block title %}Activate account · FlexC{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block content %}
+<div class="card"><div class="card-body p-4">
+  <h1 class="h4 fw-bold mb-1">Activate your interviewer account</h1>
+  <p class="text-muted mb-4">Complete your profile and set a password. This link expires {{ invitation.expires_at|date:"d M Y, H:i" }}.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "components/form_errors.html" %}
+    <div class="mb-3"><label class="form-label">Invited email</label><input class="form-control" value="{{ invitation.email }}" readonly aria-readonly="true"></div>
+    <div class="row">
+      <div class="col-md-6">{% with field=form.first_name %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.last_name %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.designation %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.expertise %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-6"><div class="mb-3"><label class="form-label" for="id_password1">Password<span class="required-mark">*</span></label>
+        <input type="password" name="password1" id="id_password1" class="form-control {% if form.password1.errors %}is-invalid{% endif %}" data-strength autocomplete="new-password" required>
+        {% for e in form.password1.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</div></div>
+      <div class="col-md-6"><div class="mb-3"><label class="form-label" for="id_password2">Confirm password<span class="required-mark">*</span></label>
+        <input type="password" name="password2" id="id_password2" class="form-control {% if form.password2.errors %}is-invalid{% endif %}" autocomplete="new-password" required>
+        {% for e in form.password2.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</div></div>
+    </div>
+    <button class="btn btn-primary w-100" type="submit">Activate account</button>
+  </form>
+</div></div>
+{% endblock %}

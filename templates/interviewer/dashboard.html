@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Hello, {{ request.user.get_short_name }}</h1><p class="page-subtitle">Your interviews and pending evaluations.</p></div>
+  <a href="{% url 'interviews:my_assignments' %}" class="btn btn-primary"><i class="bi bi-person-lines-fill me-1"></i>Assigned candidates</a></div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-2">{% url 'interviews:my_assignments' as u %}{% include "components/stat_card.html" with icon="people" value=stats.assigned label="Assigned candidates" url=u %}</div>
+  <div class="col-6 col-lg-2">{% url 'interviews:calendar' as u %}{% include "components/stat_card.html" with icon="calendar-event" value=stats.upcoming label="Upcoming interviews" url=u %}</div>
+  <div class="col-6 col-lg-2">{% include "components/stat_card.html" with icon="hourglass-split" tone="accent" value=stats.pending label="Pending assessments" url="/interviews/mine/?status=pending" %}</div>
+  <div class="col-6 col-lg-2">{% include "components/stat_card.html" with icon="pencil-square" value=stats.drafts label="Saved drafts" url="/interviews/mine/?status=draft" %}</div>
+  <div class="col-6 col-lg-2">{% url 'evaluations:history' as u %}{% include "components/stat_card.html" with icon="check2-all" tone="success" value=stats.completed label="Completed" url=u %}</div>
+  <div class="col-6 col-lg-2">{% include "components/stat_card.html" with icon="alarm" tone="danger" value=stats.overdue label="Overdue feedback" url="/interviews/mine/?status=overdue" %}</div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header">Pending evaluations</div><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Candidate</th><th>Round</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>
+    {% for a in pending %}<tr><td><a href="{% url 'interviews:assigned_detail' a.pk %}" class="fw-semibold">{{ a.application.candidate.display_name }}</a><div class="small-muted">{{ a.application.requisition.title }}</div></td><td>{{ a.round }}</td><td class="small">{{ a.feedback_due_at|date:"d M H:i" }}</td><td>{% status_badge a.feedback_status %}</td>
+      <td class="text-end">{% if a.schedule and a.schedule.status != "CANCELLED" %}<a href="{% url 'evaluations:evaluate' a.pk %}" class="btn btn-sm btn-primary">{% if a.feedback_obj %}Continue{% else %}Start{% endif %}</a>{% else %}Awaiting schedule{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5">{% include "components/empty.html" with icon="check2-circle" text="No pending evaluations." %}</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header">Upcoming interviews</div><ul class="list-group list-group-flush">
+    {% for a in upcoming %}<li class="list-group-item"><div class="fw-semibold">{{ a.application.candidate.display_name }}</div><div class="small-muted">{{ a.round }} · {{ a.schedule.interview_date|date:"D d M Y" }} · {{ a.schedule.start_time|time:"H:i" }}–{{ a.schedule.end_time|time:"H:i" }} {{ a.schedule.time_zone }} · {{ a.schedule.get_mode_display }}</div>
+      {% if a.schedule.meeting_link %}<a href="{{ a.schedule.meeting_link }}" target="_blank" rel="noopener" class="small">Join meeting</a>{% elif a.schedule.location %}<span class="small">{{ a.schedule.location }}</span>{% endif %}</li>
+    {% empty %}<li class="list-group-item">{% include "components/empty.html" with icon="calendar-x" text="No upcoming interviews." %}</li>{% endfor %}</ul></div></div>
+</div>
+{% endblock %}

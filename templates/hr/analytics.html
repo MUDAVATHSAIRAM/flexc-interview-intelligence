@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load static %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Analytics</h1><p class="page-subtitle">Live figures calculated from the database.</p></div></div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">{% include "components/stat_card.html" with icon="percent" value=completion_rate|stringformat:"s"|add:"%" label="Feedback completion rate" %}</div>
+  <div class="col-6 col-lg-3">{% include "components/stat_card.html" with icon="stopwatch" tone="accent" value=avg_turnaround|default_if_none:"—" label="Avg feedback turnaround (hours)" %}</div>
+  <div class="col-6 col-lg-3">{% include "components/stat_card.html" with icon="patch-question" tone="danger" value=pending_approvals label="Pending round approvals" %}</div>
+  <div class="col-6 col-lg-3">{% include "components/stat_card.html" with icon="clipboard-check" tone="success" value=submitted label="Submitted evaluations" %}</div>
+</div>
+<div class="card mb-3"><div class="card-header">Candidate progression funnel</div>
+<div class="table-responsive"><table class="table"><thead><tr><th>Round</th><th>Reached</th><th>Current</th><th>Pending approval</th><th>Approved</th><th>Rejected</th><th>Completed</th><th>Avg hours to decision</th></tr></thead>
+<tbody>{% for r in funnel %}<tr><td>{{ r.round__sequence }}</td><td>{{ r.reached }}</td><td>{{ r.current }}</td><td>{{ r.pending }}</td>
+<td>{{ r.approved }} ({% widthratio r.approved r.reached 100 %}%)</td><td>{{ r.rejected }} ({% widthratio r.rejected r.reached 100 %}%)</td>
+<td>{% widthratio r.resolved r.reached 100 %}%</td><td>{{ r.hours|default_if_none:"—" }}</td></tr>{% empty %}<tr><td colspan="8">No interviews started.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card-body small-muted">Rates use applications that reached each round. Completed rounds have an approval or rejection decision.</div></div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header">Candidate pipeline</div><div class="card-body"><div class="chart-box"><canvas id="pipelineChart" aria-label="Candidate pipeline chart" role="img"></canvas></div></div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header">Assessment completion</div><div class="card-body"><div class="chart-box"><canvas id="completionChart" aria-label="Completion chart" role="img"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Interviewer workload</div><div class="card-body"><div class="chart-box"><canvas id="workloadChart" aria-label="Workload chart" role="img"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Competency coverage</div><div class="card-body"><div class="chart-box"><canvas id="coverageChart" aria-label="Coverage chart" role="img"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Report delivery status</div><div class="card-body"><div class="chart-box"><canvas id="deliveryChart" aria-label="Delivery chart" role="img"></canvas></div></div></div></div>
+</div>
+{{ charts|json_script:"charts-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script><script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

@@ -1,0 +1,59 @@
+{% load static flexc %}<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Internal Assessment Report</title>
+{% if not preview %}{% include "reports/_pdf_styles.html" with footer_label="INTERNAL – do not share with customers" %}{% endif %}</head>
+<body><div class="pdf">
+  <div class="hdr"><img src="{% if preview %}{% static 'images/flexc-logo.png' %}{% else %}{{ logo_path }}{% endif %}" alt="FlexC"><span class="tag red">INTERNAL · CONFIDENTIAL</span></div>
+  <h1>Internal Assessment Report</h1>
+  <div class="muted">{{ application.candidate.display_name }} · {{ application.reference }} · Assessment v{{ assessment.version }} · Generated {{ generated_at|date:"d M Y H:i" }}</div>
+
+  <h2>Candidate & requisition</h2>
+  <table class="kv"><tbody>
+    <tr><td>Candidate</td><td>{{ application.candidate.display_name }} ({{ application.candidate.email }}, {{ application.candidate.phone|default:"—" }})</td></tr>
+    <tr><td>Experience</td><td>{{ application.candidate.total_experience_years|default:"—" }} yrs total · {{ application.relevant_experience_years|default:"—" }} yrs relevant</td></tr>
+    <tr><td>Current role</td><td>{{ application.candidate.current_designation|default:"—" }} {% if application.candidate.current_company %}at {{ application.candidate.current_company }}{% endif %}</td></tr>
+    <tr><td>Requisition</td><td>{{ application.requisition.code }} – {{ application.requisition.title }} ({{ application.requisition.customer }})</td></tr>
+    <tr><td>Registration</td><td>{{ application.get_registration_method_display }}</td></tr>
+    <tr><td>Internal HR notes</td><td class="pre">{{ application.hr_notes|default:"—" }}</td></tr>
+  </tbody></table>
+
+  {% include "reports/_rounds.html" with result=data only %}
+  <h2>Final decision</h2>
+  {% if final %}<div class="rec"><div class="label">{{ final.get_recommendation_display }}</div>
+    <div>Technical {{ final.overall_technical }} · Hands-on {{ final.hands_on }} · Communication {{ final.communication }} · Role suitability {{ final.role_suitability }}</div>
+    <h3>Justification</h3><div class="pre">{{ final.justification }}</div>
+    <h3>Customer-facing recommendation</h3><div class="pre">{{ final.customer_recommendation }}</div></div>
+    <h3>Approved strengths</h3><div class="pre">{{ final.approved_strengths }}</div>
+    <h3>Approved areas of improvement</h3><div class="pre">{{ final.approved_improvements }}</div>
+  {% else %}<p class="muted">Not yet approved.</p>{% endif %}
+
+  <h2>Competency rating comparison</h2>
+  <div class="muted">Weighted overall: {% if data.weighted_overall is not None %}{{ data.weighted_overall|fmt_rating }}{% else %}insufficient coverage{% endif %} · Coverage {% widthratio data.coverage 1 100 %}% · Disagreement threshold {{ data.disagreement_threshold }}</div>
+  <table><thead><tr><th>Competency</th><th>Weight</th>{% for i in data.interviewers %}{% if i.status == 'SUBMITTED' %}<th>{{ i.interviewer }}</th>{% endif %}{% endfor %}<th>Avg</th><th>Flags</th></tr></thead><tbody>
+  {% for c in data.competencies %}<tr><td>{{ c.name }}</td><td>{{ c.weight }}</td>
+    {% for i in data.interviewers %}{% if i.status == 'SUBMITTED' %}<td>{% for r in c.ratings %}{% if r.assignment_id == i.assignment_id %}{{ r.rating|default:"N/A" }}{% endif %}{% endfor %}</td>{% endif %}{% endfor %}
+    <td><strong>{{ c.average|fmt_rating }}</strong></td><td>{% if c.disagreement %}<span class="flag">Disagreement ({{ c.spread }})</span>{% endif %}{% if not c.assessed %}<span class="muted">Unassessed</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+  {% if data.disagreements %}<p class="flag">Rating disagreements: {{ data.disagreements|join:", " }}</p>{% endif %}
+
+  <h2>Individual interviewer assessments</h2>
+  {% for i in data.interviewers %}{% if i.status == 'SUBMITTED' %}
+  <div class="card"><h3>{{ i.interviewer }} – {{ i.round }} · Recommendation: {{ i.recommendation_label }}</h3>
+    <div class="muted">Submitted {{ i.submitted_at|slice:":16"|cut:"T" }} · Overall: technical {{ i.overall.overall_technical|default:"—" }}, hands-on {{ i.overall.hands_on|default:"—" }}, communication {{ i.overall.communication|default:"—" }}, suitability {{ i.overall.role_suitability|default:"—" }}</div>
+    {% for rev in i.revisions %}<p class="muted">Previous submission v{{ rev.version }} · {{ rev.when|slice:":10" }} · {{ rev.by }} · {{ rev.reason }}{% if rev.schedule %} · Schedule #{{ rev.schedule }}{% endif %}</p>{% endfor %}
+    <table class="kv"><tbody>
+      <tr><td>Key strengths</td><td class="pre">{{ i.key_strengths }}</td></tr><tr><td>Technical gaps</td><td class="pre">{{ i.technical_gaps }}</td></tr>
+      <tr><td>Practical observations</td><td>{{ i.practical_observations }}</td></tr>
+      <tr><td>Communication assessment</td><td>{{ i.communication_assessment }}</td></tr>
+      <tr><td>Questions asked</td><td class="pre">{{ i.questions_asked }}</td></tr><tr><td>Supporting evidence</td><td class="pre">{{ i.supporting_evidence }}</td></tr>
+      <tr><td>Reason for decision</td><td class="pre">{{ i.decision_reason }}</td></tr><tr><td>Justification</td><td class="pre">{{ i.recommendation_justification }}</td></tr>
+      <tr><td>Internal comments</td><td class="pre">{{ i.internal_comments|default:"—" }}</td></tr></tbody></table>
+    <table><thead><tr><th>Competency</th><th>Rating</th><th>Evidence / remarks</th></tr></thead><tbody>
+      {% for c in data.competencies %}{% for r in c.ratings %}{% if r.assignment_id == i.assignment_id %}<tr><td>{{ c.name }}</td><td>{{ r.rating|default:"N/A" }}</td><td class="pre">{{ r.remarks|default:"—" }}</td></tr>{% endif %}{% endfor %}{% endfor %}
+    </tbody></table></div>
+  {% endif %}{% endfor %}
+
+  <h2>Approval history</h2>
+  <table><thead><tr><th>Date</th><th>Action</th><th>By</th><th>Comment</th><th>Valid</th></tr></thead><tbody>
+  {% for a in all_approvals %}<tr><td>{{ a.created_at|date:"d M Y H:i" }}</td><td>{{ a.get_action_display }} (v{{ a.assessment.version }})</td><td>{{ a.user|default:"System" }}</td><td class="pre">{{ a.comment|truncatechars:200 }}</td><td>{{ a.is_valid|yesno:"Yes,No" }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">No approval actions.</td></tr>{% endfor %}</tbody></table>
+  <div class="notice">INTERNAL FlexC document. Contains confidential interviewer feedback. Do not forward to customers or candidates.</div>
+</div></body></html>

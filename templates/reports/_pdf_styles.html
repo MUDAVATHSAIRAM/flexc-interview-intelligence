@@ -1,0 +1,34 @@
+<style>
+  @page { size: A4; margin: 22mm 16mm 20mm 16mm;
+    @bottom-left { content: "CONFIDENTIAL – FlexC {{ footer_label }}"; font-size: 8pt; color: #6b7280; font-family: Inter, Arial, sans-serif; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #6b7280; font-family: Inter, Arial, sans-serif; }
+    @top-right { content: "{{ snapshot.candidate.name|default:application.candidate.display_name|cut:'"' }}"; font-size: 8pt; color: #9aa4b2; font-family: Inter, Arial, sans-serif; } }
+  @font-face { font-family: Inter; src: url("vendor/inter/inter-latin-400-normal.woff2"); font-weight: 400; }
+  @font-face { font-family: Inter; src: url("vendor/inter/inter-latin-600-normal.woff2"); font-weight: 600; }
+  @font-face { font-family: Inter; src: url("vendor/inter/inter-latin-700-normal.woff2"); font-weight: 700; }
+  .pdf { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 9.5pt; color: #1f2a37; line-height: 1.45; }
+  .pdf .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0075BC; padding-bottom: 8px; margin-bottom: 14px; }
+  .pdf .hdr img { height: 34px; }
+  .pdf .tag { background: #F7941D; color: #fff; font-weight: 700; font-size: 8pt; padding: 3px 8px; border-radius: 3px; letter-spacing: .05em; }
+  .pdf .tag.red { background: #b02a37; }
+  .pdf h1 { font-size: 17pt; margin: 0 0 2px; color: #0b2540; }
+  .pdf h2 { font-size: 11.5pt; color: #0075BC; margin: 16px 0 6px; border-bottom: 1px solid #e5e9f0; padding-bottom: 3px; }
+  .pdf h3 { font-size: 10pt; margin: 10px 0 4px; }
+  .pdf .muted { color: #6b7280; }
+  .pdf table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; page-break-inside: auto; }
+  .pdf tr { page-break-inside: avoid; }
+  .pdf th, .pdf td { border: 1px solid #e5e9f0; padding: 5px 7px; text-align: left; vertical-align: top; }
+  .pdf th { background: #f3f6fa; font-weight: 600; font-size: 8.5pt; }
+  .pdf .kv td:first-child { width: 32%; color: #6b7280; }
+  .pdf .bar { background: #e9eef5; height: 7px; border-radius: 4px; width: 100%; }
+  .pdf .bar span { display: block; height: 7px; border-radius: 4px; background: #0075BC; }
+  .pdf .rec { border: 2px solid #0075BC; border-radius: 6px; padding: 10px 12px; margin-top: 8px; background: #f2f8fc; page-break-inside: avoid; }
+  .pdf .rec .label { font-size: 13pt; font-weight: 700; color: #0075BC; }
+  .pdf .grid4 { display: flex; gap: 8px; }
+  .pdf .grid4 > div { flex: 1; border: 1px solid #e5e9f0; border-radius: 6px; padding: 7px; text-align: center; }
+  .pdf .grid4 .v { font-size: 14pt; font-weight: 700; color: #0b2540; }
+  .pdf .pre { white-space: pre-line; }
+  .pdf .flag { color: #b45309; font-weight: 600; }
+  .pdf .card { border: 1px solid #e5e9f0; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; page-break-inside: avoid; }
+  .pdf .notice { font-size: 8pt; color: #6b7280; margin-top: 16px; border-top: 1px solid #e5e9f0; padding-top: 6px; }
+</style>

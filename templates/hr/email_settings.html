@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Email configuration & testing</h1><p class="page-subtitle">SMTP credentials are read from environment variables and are never displayed.</p></div>
+  <a href="{% url 'notifications:email_logs' %}" class="btn btn-outline-primary"><i class="bi bi-inbox me-1"></i>Delivery logs</a></div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card"><div class="card-header">Configuration status</div><div class="card-body"><dl class="dl-grid">
+    <dt>Email backend</dt><dd><code>{{ backend }}</code></dd>
+    <dt>SMTP status</dt><dd>{% if smtp_configured is None %}<span class="badge text-bg-info">Not using SMTP (local backend)</span>{% elif smtp_configured %}<span class="badge text-bg-success">Configured</span>{% else %}<span class="badge text-bg-danger">EMAIL_HOST missing</span>{% endif %}</dd>
+    <dt>Host / port</dt><dd>{{ email_host }} : {{ email_port }}</dd><dt>TLS</dt><dd>{{ use_tls|yesno:"Enabled,Disabled" }}</dd>
+    <dt>Sender email</dt><dd>{{ from_email }}</dd><dt>SMTP user</dt><dd>{{ user_set|yesno:"Set (hidden),Not set" }}</dd><dt>SMTP password</dt><dd>Hidden (environment variable)</dd></dl>
+    <hr><div class="d-flex gap-3 flex-wrap small">{% for k, v in counts.items %}<span><strong>{{ v }}</strong> {{ k|lower }}</span>{% endfor %}</div></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Send authorised test email</div><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}{% with form=test_form %}{% include "components/form_errors.html" %}{% for field in form.visible_fields %}{% include "components/field.html" %}{% endfor %}{% endwith %}
+      <button class="btn btn-primary"><i class="bi bi-send me-1"></i>Send test email</button></form>
+    <p class="small-muted mt-3 mb-0">With the console backend the message is printed in the server terminal. With Mailpit, open http://localhost:8025.</p></div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">System administration</h1><p class="page-subtitle">HR users, roles & permissions, configuration, data retention and system health.</p></div>
+  <div class="d-flex gap-2"><a href="{% url 'core:user_create' %}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add HR / admin user</a>{% if request.user.is_staff %}<a href="{% url 'admin:index' %}" class="btn btn-light">Django administration</a>{% endif %}</div></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="small-muted">Database</div><div class="fw-semibold">{% if health.db_ok %}<i class="bi bi-check-circle text-success"></i>{% else %}<i class="bi bi-x-circle text-danger"></i>{% endif %} {{ health.db_vendor }}</div></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="small-muted">PDF engine</div><div class="fw-semibold">{% if health.pdf_ok %}<i class="bi bi-check-circle text-success"></i>{% else %}<i class="bi bi-x-circle text-danger"></i>{% endif %} {{ health.pdf_info }}</div></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="small-muted">Email queue</div><div class="fw-semibold">{{ health.queue_pending }} pending · <span class="{% if health.queue_failed %}text-danger{% endif %}">{{ health.queue_failed }} failed</span></div></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="small-muted">Private storage</div><div class="fw-semibold">{{ health.disk_free_gb }} GB free of {{ health.disk_total_gb }} GB</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3"><div class="card-header">HR & administrator accounts</div><div class="table-responsive"><table class="table table-hover"><thead><tr><th>User</th><th>Role</th><th>Permissions</th><th>Status</th><th></th></tr></thead><tbody>
+      {% for u in users %}<tr><td><div class="fw-semibold">{{ u.get_full_name|default:"—" }}</div><div class="small-muted">{{ u.email }}</div></td><td>{{ u.get_role_display }}</td>
+        <td class="small">{% if u.can_approve_assessments %}Approve · {% endif %}{% if u.can_manage_templates %}Templates · {% endif %}{% if u.can_authorize_delivery %}Delivery · {% endif %}{% if u.is_staff %}Django admin{% endif %}</td>
+        <td>{% if u.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+        <td class="text-end text-nowrap"><a href="{% url 'core:user_edit' u.pk %}" class="btn btn-sm btn-light" aria-label="Edit"><i class="bi bi-pencil"></i></a>
+          <form method="post" action="{% url 'core:user_password_link' u.pk %}" class="d-inline" data-confirm="Email a password set-up/reset link to {{ u.email }}?">{% csrf_token %}<button class="btn btn-sm btn-light" title="Send password link" aria-label="Send password link"><i class="bi bi-key"></i></button></form></td></tr>
+      {% endfor %}</tbody></table></div></div>
+    <div class="card"><div class="card-header">Role & permission matrix</div><div class="table-responsive"><table class="table table-sm small"><thead><tr><th>Capability</th><th>Admin</th><th>HR</th><th>Panel lead</th><th>Interviewer</th></tr></thead><tbody>
+      {% for cap, a, h, p, i in role_matrix %}<tr><td>{{ cap }}</td>
+        <td>{% if a == True %}<i class="bi bi-check-lg text-success"></i>{% elif a == "flag" %}<span class="badge text-bg-light border">If flagged</span>{% else %}–{% endif %}</td>
+        <td>{% if h == True %}<i class="bi bi-check-lg text-success"></i>{% elif h == "flag" %}<span class="badge text-bg-light border">If flagged</span>{% else %}–{% endif %}</td>
+        <td>{% if p == True %}<i class="bi bi-check-lg text-success"></i>{% elif p == "flag" %}<span class="badge text-bg-light border">If flagged</span>{% else %}–{% endif %}</td>
+        <td>{% if i == True %}<i class="bi bi-check-lg text-success"></i>{% elif i == "flag" %}<span class="badge text-bg-light border">If flagged</span>{% else %}–{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+      <div class="card-body border-top small-muted">Per-user flags (approve, templates, delivery) are set when editing a user. Interviewer and panel lead flags are managed from Interviewers.</div></div>
+  </div>
+  <div class="col-lg-5"><div class="card mb-3"><div class="card-header">Application configuration</div><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}{% include "components/form_errors.html" %}{% for field in form.visible_fields %}{% include "components/field.html" %}{% endfor %}<button class="btn btn-primary">Save configuration</button></form></div></div>
+    <div class="card"><div class="card-header">Environment</div><div class="card-body"><dl class="dl-grid small"><dt>Debug mode</dt><dd>{{ health.debug|yesno:"ON (development),Off" }}</dd><dt>Time zone</dt><dd>{{ health.time_zone }}</dd><dt>Email backend</dt><dd><code>{{ health.email_backend }}</code></dd></dl></div></div></div>
+</div>
+{% endblock %}

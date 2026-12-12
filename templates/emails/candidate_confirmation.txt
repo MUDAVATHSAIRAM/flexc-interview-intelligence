@@ -1,0 +1,12 @@
+{% autoescape off %}Dear {{ name }},
+
+Thank you for registering for {{ position }}. We have received your details and resume.
+Your candidate reference: {{ reference }}
+
+The FlexC HR team will contact you about next steps.
+
+Regards,
+FlexC HR
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

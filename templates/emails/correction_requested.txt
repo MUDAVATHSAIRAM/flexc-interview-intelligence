@@ -1,0 +1,10 @@
+{% autoescape off %}Hello,
+
+A correction has been requested for your {{ round }} feedback on {{ candidate }}.
+Reason: {{ reason }}
+
+Your previous submission has been preserved. Please update and resubmit:
+{{ link }}
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

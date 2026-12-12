@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Email delivery logs</h1><p class="page-subtitle">Database-backed queue with retries and duplicate prevention.</p></div>
+  {% if is_admin %}<form method="post" action="{% url 'notifications:process_now' %}">{% csrf_token %}<button class="btn btn-outline-primary"><i class="bi bi-play-circle me-1"></i>Process queue now</button></form>{% endif %}</div>
+<div class="card">
+  <div class="card-body border-bottom"><form class="filter-bar" method="get">{% include "components/search_bar.html" with placeholder="Search recipient, subject…" %}
+    <select name="status" class="form-select" data-autosubmit aria-label="Status"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <button class="btn btn-outline-primary">Filter</button></form></div>
+  <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Queued</th><th>Template</th><th>Recipient</th><th>Subject</th><th>Status</th><th>Retries</th><th>Sent</th><th></th></tr></thead><tbody>
+  {% for j in page %}<tr><td class="small">{{ j.created_at|date:"d M H:i" }}</td><td class="small"><code>{{ j.template_key }}</code></td><td>{{ j.to_email }}</td><td class="small">{{ j.subject|truncatechars:60 }}</td>
+    <td>{% status_badge j.status %}</td><td>{{ j.retry_count }}/{{ j.max_retries }}</td><td class="small">{{ j.sent_at|date:"d M H:i"|default:"—" }}</td>
+    <td class="text-end text-nowrap"><a href="{% url 'notifications:email_detail' j.pk %}" class="btn btn-sm btn-light">Details</a>
+      {% if is_admin and j.status == 'FAILED' and not j.contains_secret %}<form method="post" action="{% url 'notifications:email_retry' j.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-primary">Retry</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="8">{% include "components/empty.html" with icon="inbox" text="No emails queued yet." %}</td></tr>{% endfor %}</tbody></table></div>
+  {% include "components/pagination.html" %}
+</div>
+{% endblock %}

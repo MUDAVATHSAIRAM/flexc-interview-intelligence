@@ -1,0 +1,10 @@
+{% autoescape off %}Hi {{ name }},
+
+Your FlexC Interview Intelligence account is now active.
+Sign in: {{ login_url }}
+
+Regards,
+FlexC HR
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

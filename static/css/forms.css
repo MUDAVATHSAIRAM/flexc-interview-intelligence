@@ -1,0 +1,24 @@
+/* Forms & evaluation */
+.form-label { font-weight: 500; margin-bottom: .3rem; }
+.form-text { font-size: .78rem; }
+.required-mark { color: var(--bs-form-invalid-color); margin-left: .15rem; }
+.form-section { border: 1px solid var(--flexc-border); border-radius: var(--flexc-radius); background: var(--flexc-card); padding: 1.25rem; margin-bottom: 1rem; }
+.form-section h2, .form-section .section-title { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
+.auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 4rem 1rem; background: radial-gradient(circle at 15% 10%, var(--flexc-primary-soft) 0, transparent 45%), radial-gradient(circle at 85% 90%, var(--flexc-accent-soft) 0, transparent 40%), var(--flexc-bg); }
+.auth-card { width: 100%; max-width: 440px; }
+.auth-card.wide { max-width: 760px; }
+.auth-logo { height: 40px; }
+.choice-card { border: 2px solid var(--flexc-border); border-radius: var(--flexc-radius); padding: 1.5rem; display: block; color: inherit; height: 100%; transition: border-color .15s, transform .15s; background: var(--flexc-card); }
+.choice-card:hover { border-color: var(--flexc-primary); transform: translateY(-2px); }
+.choice-card i { font-size: 2rem; color: var(--flexc-primary); }
+.competency-card { border: 1px solid var(--flexc-border); border-radius: 10px; padding: 1rem; margin-bottom: .75rem; background: var(--flexc-card); }
+.competency-card.focus { border-left: 4px solid var(--flexc-accent); }
+.competency-card.has-error { border-color: var(--bs-form-invalid-color); }
+.rating-group .btn { min-width: 46px; }
+.rating-group .btn-check:checked + .btn { background: var(--flexc-primary); color: var(--flexc-on-primary); border-color: var(--flexc-primary); }
+.rating-group .btn-check:checked + .btn.na { color: #fff; background: #6c757d; border-color: #6c757d; }
+.sticky-actions { position: sticky; bottom: 0; background: rgba(var(--flexc-bg-rgb),.95); backdrop-filter: blur(4px); padding: .75rem 0; border-top: 1px solid var(--flexc-border); z-index: 10; }
+.formset-row td { vertical-align: top; }
+.formset-row textarea { min-width: 180px; }
+.password-meter { height: 4px; border-radius: 2px; background: var(--flexc-border); margin-top: .35rem; overflow: hidden; }
+.password-meter span { display: block; height: 100%; width: 0; transition: width .2s, background .2s; }

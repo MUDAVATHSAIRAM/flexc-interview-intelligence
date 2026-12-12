@@ -1,0 +1,9 @@
+{% extends "base_public.html" %}
+{% block content %}
+<div class="card"><div class="card-body p-4 text-center">
+  <i class="bi bi-person-check text-success" style="font-size:2.5rem"></i>
+  <h1 class="h5 fw-bold mt-2">Your account is active</h1>
+  <p class="text-muted">You can now sign in as <strong>{{ email }}</strong>.</p>
+  <a href="{% url 'accounts:login' %}" class="btn btn-primary">Sign in</a>
+</div></div>
+{% endblock %}

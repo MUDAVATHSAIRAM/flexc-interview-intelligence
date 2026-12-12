@@ -1,0 +1,11 @@
+{% extends "base_public.html" %}
+{% block content %}
+<div class="card"><div class="card-body p-4 text-center">
+  <i class="bi bi-check-circle-fill text-success" style="font-size:3rem"></i>
+  <h1 class="h4 fw-bold mt-2">Registration submitted</h1>
+  <p class="text-muted">Thank you. Your details and resume were received successfully, and a confirmation email is on its way.</p>
+  <div class="bg-primary-soft rounded p-3 my-3"><div class="small-muted">Your candidate reference</div><div class="fs-4 fw-bold text-primary">{{ reference }}</div></div>
+  <div class="text-start small"><strong>Next steps</strong><ol class="mt-1 mb-0"><li>The FlexC HR team reviews your profile.</li><li>If shortlisted, you'll receive interview details by email.</li><li>Quote your reference in any communication with FlexC HR.</li></ol></div>
+  <p class="small-muted mt-3 mb-0">This registration link has now been deactivated.</p>
+</div></div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Feedback tracking</h1><p class="page-subtitle">Completed and pending evaluations across all active assignments.</p></div></div>
+<div class="card">
+  <div class="card-body border-bottom"><form class="filter-bar" method="get">
+    {% include "components/search_bar.html" with placeholder="Search candidate or interviewer…" %}
+    <input name="round" class="form-control" placeholder="Round name" value="{{ request.GET.round }}">
+    <select name="stage" class="form-select" aria-label="Round status"><option value="">Any round status</option>{% for k,l in stages %}<option value="{{ k }}" {% if k == request.GET.stage %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <select name="status" class="form-select" data-autosubmit aria-label="Status"><option value="">All</option>
+      <option value="PENDING" {% if status == 'PENDING' %}selected{% endif %}>Pending</option><option value="DRAFT" {% if status == 'DRAFT' %}selected{% endif %}>Draft / reopened</option>
+      <option value="OVERDUE" {% if status == 'OVERDUE' %}selected{% endif %}>Overdue</option><option value="SUBMITTED" {% if status == 'SUBMITTED' %}selected{% endif %}>Submitted</option></select>
+    <button class="btn btn-outline-primary">Filter</button></form></div>
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>Candidate</th><th>Round</th><th>Interviewer</th><th>Due</th><th>Status</th><th>Submitted</th><th>Reminders</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>{% for a in page %}{% with fb=a.feedback_obj %}
+      <tr><td><a href="{% url 'candidates:detail' a.application_id %}" class="fw-semibold">{{ a.application.candidate.display_name }}</a><div class="small-muted">{{ a.application.requisition.code }}</div></td>
+        <td>{{ a.round }}{% if a.stage %}<br>{% status_badge a.stage.status a.stage.get_status_display %}
+<div class="small-muted">{{ a.done }}/{{ a.required }} submitted · {{ a.pending }} pending · {{ a.overdue }} overdue<br>
+{{ a.recommendations|join:", " }}{% if a.decision %}<br>{{ a.decision.reviewer }} · {{ a.decision.get_status_display }}{% endif %}</div>{% endif %}</td><td>{{ a.interviewer }}{% if not a.interviewer.is_active %} <span class="badge text-bg-danger">Inactive</span>{% endif %}</td>
+        <td class="small">{{ a.feedback_due_at|date:"d M Y H:i" }}</td><td>{% status_badge a.feedback_status %}</td>
+        <td class="small">{{ fb.submitted_at|date:"d M Y H:i"|default:"—" }}</td><td>{{ a.reminder_count }}</td>
+        <td class="text-end text-nowrap">
+          {% if a.feedback_status == 'SUBMITTED' %}
+            <a href="{% url 'evaluations:feedback_detail' fb.pk %}" class="btn btn-sm btn-light">View</a>
+          {% elif a.live %}
+            <form method="post" action="{% url 'interviews:remind' a.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-light" title="Send reminder"><i class="bi bi-bell"></i> Remind</button></form>
+            <button class="btn btn-sm btn-light" type="button" data-bs-toggle="collapse" data-bs-target="#reassign-{{ a.pk }}" aria-expanded="false">Reassign</button>
+          {% endif %}</td></tr>
+      {% if a.live and a.feedback_status != 'SUBMITTED' %}<tr class="collapse" id="reassign-{{ a.pk }}"><td colspan="8" class="bg-light">
+        <form method="post" action="{% url 'interviews:reassign' a.pk %}" class="row g-2 align-items-end" data-confirm="Reassign this interview? The current interviewer loses access to it.">{% csrf_token %}
+          <div class="col-md-4"><label class="form-label small">New interviewer</label>{{ reassign_form.interviewer }}</div>
+          <div class="col-md-5"><label class="form-label small">Reason</label>{{ reassign_form.reason }}</div>
+          <div class="col-md-3"><button class="btn btn-primary btn-sm w-100">Reassign</button></div></form></td></tr>{% endif %}
+    {% endwith %}{% empty %}<tr><td colspan="8">{% include "components/empty.html" with icon="clipboard-check" text="No assignments match." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "components/pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">{{ stage.round }} · {{ candidate }}</h1>
+<p class="page-subtitle">{{ application.requisition.customer }} · {{ application.requisition }} · {{ candidate.reference }}</p></div>
+<div><a class="btn btn-light" href="{% url 'candidates:detail' application.pk %}">Candidate profile</a>
+{% if application.current_resume %}<a class="btn btn-outline-primary" target="_blank" href="{% url 'candidates:resume' application.pk application.current_resume.pk %}">Resume</a>{% endif %}</div></div>
+<div class="card card-body mb-3">{{ candidate.email }} · {{ candidate.phone }} · {{ candidate.current_designation }} · {{ candidate.current_company }} · {{ candidate.total_experience_years }} years
+<p>Relevant experience · {{ application.relevant_experience_years|default:"—" }} years</p>
+<p>{{ candidate.technical_skills }}</p>{{ application.requisition.description }}</div>
+{% include "hr/_timeline.html" %}
+<h2 class="h5">Interviewer evaluations · {{ summary.weighted_overall|fmt_rating }} / 5</h2>
+{% for i in summary.interviewers %}{% if i.status == 'SUBMITTED' %}
+<div class="card mb-3"><div class="card-header">{{ i.interviewer }} · {{ i.recommendation_label }} · v{{ i.version }}
+<a class="float-end" href="{% url 'evaluations:feedback_detail' i.feedback_id %}">Full evaluation</a></div>
+<div class="card-body"><p>{{ i.recommendation_justification }}</p>
+<div class="row"><div class="col-md-6"><strong>Strengths</strong><p>{{ i.key_strengths }}</p></div>
+<div class="col-md-6"><strong>Gaps</strong><p>{{ i.technical_gaps }}</p></div></div>
+<strong>Evidence</strong><p>{{ i.supporting_evidence }} {{ i.practical_observations }} {{ i.communication_assessment }}</p>
+<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Competency</th><th>Rating</th><th>Evidence</th></tr></thead>
+<tbody>{% for c in summary.competencies %}{% for r in c.ratings %}{% if r.assignment_id == i.assignment_id %}
+<tr><td>{{ c.name }}</td><td>{{ r.rating|default:"N/A" }}</td><td>{{ r.remarks }}</td></tr>
+{% endif %}{% endfor %}{% endfor %}</tbody></table></div></div></div>
+{% endif %}{% endfor %}
+{% if reviewable %}
+<form method="post" class="form-section">{% csrf_token %}{{ form.revision }}
+<h2>Reviewer decision</h2>{{ form.non_field_errors }} {{ form.status.errors }} {{ form.revision.errors }}
+{% include "components/field.html" with field=form.justification %}
+{% if stage.status == "ON_HOLD" %}
+<button class="btn btn-primary" name="status" value="AWAITING_APPROVAL">Resume review</button>
+{% else %}
+{% include "components/field.html" with field=form.customer_summary %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+<button name="status" value="APPROVED" class="btn btn-primary" data-confirm="Approve this round and lock these evaluations?">{% if stage.round.is_final %}Approve Final Round{% else %}Approve and Proceed to Next Round{% endif %}</button>
+<button name="status" value="ON_HOLD" class="btn btn-outline-secondary">Put on Hold</button></div>
+{% include "components/field.html" with field=form.instructions %}
+{% include "components/field.html" with field=form.target %}
+<button name="status" value="CLARIFICATION" class="btn btn-outline-primary">Request Clarification</button>
+<button name="status" value="REASSESSMENT" class="btn btn-outline-warning" data-confirm="Archive these submissions and request a new interview for the entire panel?">Request Reassessment</button>
+<div class="alert alert-danger mt-4">Rejecting this candidate will terminate the interview process. All remaining interview rounds will be marked as Not Conducted. An assessment report can be generated using the completed interview evaluations.</div>
+{% include "components/field.html" with field=form.confirm %}
+<button name="status" value="REJECTED" class="btn btn-danger" data-confirm="Rejecting this candidate will terminate the interview process. All remaining interview rounds will be marked as Not Conducted. An assessment report can be generated using the completed interview evaluations.">Reject and Terminate Interview Process</button>
+{% endif %}</form>
+{% endif %}
+{% endblock %}

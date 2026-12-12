@@ -1,0 +1,13 @@
+{% if page.paginator.num_pages > 1 %}
+<nav class="d-flex justify-content-between align-items-center px-3 py-2 border-top flex-wrap gap-2" aria-label="Pagination">
+  <span class="small-muted">Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}</span>
+  <ul class="pagination pagination-sm mb-0">
+    {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{% if qs %}{{ qs }}&{% endif %}page={{ page.previous_page_number }}" aria-label="Previous">&laquo;</a></li>{% endif %}
+    {% for n in page.paginator.page_range %}
+      {% if n == page.number %}<li class="page-item active" aria-current="page"><span class="page-link">{{ n }}</span></li>
+      {% elif n > page.number|add:-3 and n < page.number|add:3 %}<li class="page-item"><a class="page-link" href="?{% if qs %}{{ qs }}&{% endif %}page={{ n }}">{{ n }}</a></li>{% endif %}
+    {% endfor %}
+    {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{% if qs %}{{ qs }}&{% endif %}page={{ page.next_page_number }}" aria-label="Next">&raquo;</a></li>{% endif %}
+  </ul>
+</nav>
+{% elif page.paginator.count %}<div class="px-3 py-2 border-top small-muted">{{ page.paginator.count }} record{{ page.paginator.count|pluralize }}</div>{% endif %}

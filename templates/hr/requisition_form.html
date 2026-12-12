@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><h1 class="page-title">{% if requisition %}Edit {{ requisition.code }}{% else %}Create job requisition{% endif %}</h1></div>
+<div class="card" style="max-width:960px"><div class="card-body">
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "components/form_errors.html" %}
+    <div class="row">
+      <div class="col-md-6">{% with field=form.customer %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.job_role %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-8">{% with field=form.title %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-4">{% with field=form.positions %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-12">{% with field=form.description %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-3">{% with field=form.min_experience_years %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-3">{% with field=form.max_experience_years %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.evaluation_template %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-6">{% with field=form.required_skills %}{% include "components/field.html" %}{% endwith %}</div>
+      <div class="col-md-4">{% with field=form.status %}{% include "components/field.html" %}{% endwith %}</div>
+    </div>
+    <h2 class="h5 mt-3">Interview Process Configuration</h2>
+    {% include "components/field.html" with field=form.total_rounds %}
+    {% if form.locked %}
+      <p class="alert alert-info">This process is locked because registration has started. Create a new requisition to change the workflow.</p>
+      {% include "hr/_process.html" with rounds=requisition.rounds.all %}
+    {% else %}
+      <p class="small-muted">All assigned interviewers must submit feedback. Each round uses the selected template version throughout the process.</p>
+      {{ rounds.management_form }}<div class="text-danger">{{ rounds.non_form_errors }}</div>
+      <div id="steps">{% for row in rounds %}<fieldset class="border rounded p-3 mb-3">{% include "components/form_fields.html" with form=row %}</fieldset>{% endfor %}</div>
+      <template id="blank-step"><fieldset class="border rounded p-3 mb-3">{% include "components/form_fields.html" with form=rounds.empty_form %}</fieldset></template>
+      <script>
+      (() => {
+        const total = document.getElementById('id_total_rounds');
+        const steps = document.getElementById('steps');
+        const removed = [];
+        function resize() {
+          const n = total.valueAsNumber;
+          if (!Number.isInteger(n) || n < 1 || n > Number(document.getElementById('id_rounds-MAX_NUM_FORMS').value)) return;
+          while (steps.children.length > n) removed.push(steps.removeChild(steps.lastElementChild));
+          while (steps.children.length < n) {
+            const index = steps.children.length;
+            if (removed.length) steps.append(removed.pop());
+            else steps.insertAdjacentHTML('beforeend', document.getElementById('blank-step').innerHTML.replaceAll('__prefix__', index));
+            steps.lastElementChild.querySelector('[name$="-sequence"]').value = index + 1;
+          }
+          document.getElementById('id_rounds-TOTAL_FORMS').value = n;
+        }
+        total.addEventListener('input', resize);
+        resize();
+      })();
+      </script>
+    {% endif %}
+    <div class="d-flex gap-2"><button class="btn btn-primary">Save requisition</button><a href="{% url 'requisitions:list' %}" class="btn btn-light">Cancel</a></div>
+  </form>
+</div></div>
+{% endblock %}

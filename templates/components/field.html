@@ -1,0 +1,19 @@
+{% load flexc %}{% with wt=field|field_type %}
+<div class="mb-3">
+{% if wt == "CheckboxInput" %}
+  <div class="form-check">
+    {{ field }}
+    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</label>
+  </div>
+{% elif wt == "CheckboxSelectMultiple" or wt == "RadioSelect" %}
+  <fieldset><legend class="form-label fs-6">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</legend>
+  {% for choice in field %}<div class="form-check">{{ choice.tag }}<label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label></div>{% endfor %}
+  </fieldset>
+{% else %}
+  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark" aria-hidden="true">*</span>{% endif %}</label>
+  {{ field }}
+{% endif %}
+{% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+</div>
+{% endwith %}

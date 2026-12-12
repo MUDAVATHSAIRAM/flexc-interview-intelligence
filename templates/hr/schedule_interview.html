@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Schedule interview</h1><p class="page-subtitle">{{ application.candidate.display_name }} · {{ application.requisition.title }}</p></div></div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-body">
+    {% if not form.fields.round.queryset.exists %}
+      {% url 'interviews:assign' application.pk as u %}{% include "components/empty.html" with icon="person-plus" text="Assign interviewers to a round before scheduling." action_url=u action_label="Assign interviewers" %}
+    {% else %}
+    <form method="post" novalidate>{% csrf_token %}{% include "components/form_errors.html" %}
+      <div class="row">
+        <div class="col-md-6">{% with field=form.round %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-md-6">{% with field=form.interview_date %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-md-4">{% with field=form.start_time %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-md-4">{% with field=form.end_time %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-md-4">{% with field=form.time_zone %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-md-4">{% with field=form.mode %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-md-8">{% with field=form.meeting_link %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-12">{% with field=form.location %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-md-6">{% with field=form.notify_candidate %}{% include "components/field.html" %}{% endwith %}</div>
+        <div class="col-md-6">{% with field=form.notify_interviewers %}{% include "components/field.html" %}{% endwith %}</div>
+      </div>
+      <div class="d-flex gap-2"><button class="btn btn-primary"><i class="bi bi-calendar-check me-1"></i>Schedule & notify</button><a href="{% url 'candidates:detail' application.pk %}" class="btn btn-light">Skip for now</a></div>
+    </form>{% endif %}
+  </div></div></div>
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-header">Assigned interviewers</div><ul class="list-group list-group-flush">
+      {% for a in assignments %}<li class="list-group-item d-flex justify-content-between"><span>{{ a.interviewer }}</span><span class="small-muted">{{ a.round }}</span></li>{% empty %}<li class="list-group-item small-muted">None</li>{% endfor %}</ul></div>
+    <div class="card"><div class="card-header">Existing schedules</div><ul class="list-group list-group-flush">
+      {% for s in schedules %}<li class="list-group-item"><div class="d-flex justify-content-between"><span class="fw-semibold">{{ s.round }}</span>{% status_badge s.status %}</div>
+        <div class="small-muted">{{ s.interview_date|date:"d M Y" }} · {{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }} {{ s.time_zone }}</div>
+        {% if s.status == 'SCHEDULED' %}<a href="{% url 'interviews:edit_schedule' s.pk %}" class="small">Reschedule / cancel</a>{% endif %}</li>
+      {% empty %}<li class="list-group-item small-muted">No interviews scheduled.</li>{% endfor %}</ul></div>
+  </div>
+</div>
+{% endblock %}

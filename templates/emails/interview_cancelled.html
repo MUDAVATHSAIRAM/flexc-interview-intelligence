@@ -1,0 +1,1 @@
+{% extends "emails/_base.html" %}{% block body %}<p>Hello,</p><p>The interview for <strong>{{ position }}</strong> ({{ round }}) on {{ date }} has been <strong>cancelled</strong>.</p>{% if reason %}<p>Reason: {{ reason }}</p>{% endif %}<p>FlexC HR will be in touch if a new interview is arranged.</p>{% endblock %}

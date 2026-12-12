@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Customer report delivery</h1><p class="page-subtitle">{{ application.candidate.display_name }} · {{ customer.name }}. Reports are never sent without explicit authorisation.</p></div></div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-body">
+    {% if not form.fields.report.queryset.exists %}
+      {% url 'reports:application' application.pk as u %}{% include "components/empty.html" with icon="file-earmark-x" text="Generate an approved customer report first." action_url=u action_label="Generate report" %}
+    {% else %}
+    <form method="post" novalidate>{% csrf_token %}{% include "components/form_errors.html" %}
+      {% with field=form.report %}{% include "components/field.html" %}{% endwith %}
+      {% with field=form.recipient %}{% include "components/field.html" %}{% endwith %}
+      {% with field=form.method %}{% include "components/field.html" %}{% endwith %}
+      {% with field=form.subject %}{% include "components/field.html" %}{% endwith %}
+      {% with field=form.body %}{% include "components/field.html" %}{% endwith %}
+      {% with field=form.confirm %}{% include "components/field.html" %}{% endwith %}
+      <button class="btn btn-accent" data-confirm="Send the approved report to the selected customer contact now?"><i class="bi bi-send me-1"></i>Authorise & send</button>
+      <a href="{% url 'reports:application' application.pk %}" class="btn btn-light">Cancel</a>
+    </form>{% endif %}
+  </div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header">Delivery history</div><ul class="list-group list-group-flush">
+    {% for d in history %}<li class="list-group-item small"><div class="d-flex justify-content-between"><span class="fw-semibold">{{ d.recipient_email }}</span>{% status_badge d.status %}</div>
+      <div class="small-muted">Report v{{ d.report.version }} · {{ d.get_method_display }} · {{ d.created_at|date:"d M Y H:i" }} · by {{ d.authorized_by }}</div></li>
+    {% empty %}<li class="list-group-item small-muted">No deliveries yet.</li>{% endfor %}</ul></div></div>
+</div>
+{% endblock %}

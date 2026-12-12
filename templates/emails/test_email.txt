@@ -1,0 +1,5 @@
+{% autoescape off %}This is a test email from FlexC Interview Intelligence, sent by {{ user }}.
+If you received it, the email configuration works.
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

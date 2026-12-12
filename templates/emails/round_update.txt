@@ -1,0 +1,5 @@
+{% autoescape off %}{{ event }}
+{{ candidate }} · {{ round }}
+
+Open interview progression
+{{ link }}{% endautoescape %}

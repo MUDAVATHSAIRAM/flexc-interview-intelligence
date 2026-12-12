@@ -1,0 +1,16 @@
+{% autoescape off %}Hello,
+
+Reminder: you have an upcoming interview.
+
+Position: {{ position }}
+{% if recipient_type == "interviewer" %}Candidate: {{ candidate }}
+{% endif %}Round: {{ round }}
+Date: {{ date }}
+Time: {{ start }}{% if end %}-{{ end }}{% endif %} ({{ time_zone }})
+Mode: {{ mode }}
+{% if meeting_link %}Meeting link: {{ meeting_link }}
+{% endif %}{% if location %}Location: {{ location }}
+{% endif %}
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% load static flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Evaluation: {{ assignment.application.candidate.display_name }}</h1>
+  <p class="page-subtitle">{{ assignment.application.requisition.job_role }} · {{ assignment.round }} · Template {{ feedback.template_version }}</p></div>
+  <span id="ratingProgress" class="badge text-bg-light border fs-6 fw-normal"></span></div>
+{% if feedback.status == 'REOPENED' %}<div class="alert alert-warning"><i class="bi bi-arrow-counterclockwise me-1"></i><strong>Correction requested:</strong> {{ feedback.reopen_reason }}</div>{% endif %}
+{% if general_error %}<div class="alert alert-danger">{{ general_error }}</div>{% endif %}
+<form method="post" id="evaluationForm" data-evidence-for="1,2,5" novalidate>{% csrf_token %}
+  <input type="hidden" name="version" value="{{ feedback.version }}">
+  {% include "components/form_errors.html" %}
+  <div class="form-section"><h2>Interview information</h2><div class="row g-2">
+    <div class="col-md-3"><div class="small-muted">Candidate</div><div class="fw-semibold">{{ assignment.application.candidate.display_name }}</div></div>
+    <div class="col-md-3"><div class="small-muted">Interviewer</div><div class="fw-semibold">{{ request.user }}</div></div>
+    <div class="col-md-2"><div class="small-muted">Interview time</div><div class="fw-semibold">{{ assignment.schedule.interview_date|date:"d M Y" }}<br>{{ assignment.schedule.start_time|time:"H:i" }}–{{ assignment.schedule.end_time|time:"H:i" }} {{ assignment.schedule.time_zone }}</div></div>
+    <div class="col-md-2"><div class="small-muted">Round</div><div class="fw-semibold">{{ assignment.round }}</div></div>
+    <div class="col-md-2"><div class="small-muted">Mode</div><div class="fw-semibold">{{ assignment.schedule.get_mode_display|default:"—" }}</div></div></div></div>
+
+  <div class="form-section"><h2>Role-specific competency ratings</h2>
+    <p class="small-muted">1 {{ scale.1 }} · 2 {{ scale.2 }} · 3 {{ scale.3 }} · 4 {{ scale.4 }} · 5 {{ scale.5 }} · N/A Not assessed (never counted as zero). Ratings of 1, 2 or 5 need evidence.</p>
+    {% for c in competencies %}
+    <div class="competency-card {% if c.focus %}focus{% endif %} {% if c.rating_error or c.remarks_error %}has-error{% endif %}">
+      <div class="d-flex justify-content-between flex-wrap gap-2"><div><div class="fw-semibold">{{ c.tc.competency.name }}{% if c.tc.is_mandatory %}<span class="required-mark" title="Mandatory">*</span>{% endif %}{% if c.focus %} <span class="badge bg-accent-soft text-accent">Your focus</span>{% endif %}</div>
+        <div class="small-muted">{{ c.tc.description }}</div>{% if c.tc.guidance %}<div class="small text-primary"><i class="bi bi-lightbulb"></i> {{ c.tc.guidance }}</div>{% endif %}</div>
+        <div class="btn-group rating-group flex-wrap" role="radiogroup" aria-label="Rating for {{ c.tc.competency.name }}">
+          {% for n in "12345" %}<input type="radio" class="btn-check" name="rating_{{ c.tc.pk }}" id="r{{ c.tc.pk }}_{{ n }}" value="{{ n }}" {% if c.rating|stringformat:"s" == n %}checked{% endif %}><label class="btn btn-outline-secondary btn-sm" for="r{{ c.tc.pk }}_{{ n }}" title="{{ scale|get_item:n }}">{{ n }}</label>{% endfor %}
+          {% if not c.tc.is_mandatory %}<input type="radio" class="btn-check" name="rating_{{ c.tc.pk }}" id="r{{ c.tc.pk }}_na" value="NA" {% if c.na and c.rating is None %}checked{% endif %}><label class="btn btn-outline-secondary btn-sm na" for="r{{ c.tc.pk }}_na">N/A</label>{% endif %}
+        </div></div>
+      {% if c.rating_error %}<div class="invalid-feedback d-block">{{ c.rating_error }}</div>{% endif %}
+      <label class="form-label small mt-2 mb-1" for="remarks_{{ c.tc.pk }}">Evidence / remarks <span class="text-danger d-none" data-evidence-hint>– required for this rating</span></label>
+      <textarea class="form-control form-control-sm {% if c.remarks_error %}is-invalid{% endif %}" rows="2" name="remarks_{{ c.tc.pk }}" id="remarks_{{ c.tc.pk }}">{{ c.remarks }}</textarea>
+      {% if c.remarks_error %}<div class="invalid-feedback d-block">{{ c.remarks_error }}</div>{% endif %}
+    </div>{% endfor %}
+  </div>
+
+  <div class="form-section"><h2>Overall evaluation</h2><div class="row">
+    <div class="col-md-3">{% with field=form.overall_technical %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-3">{% with field=form.hands_on %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-3">{% with field=form.communication %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-3">{% with field=form.role_suitability %}{% include "components/field.html" %}{% endwith %}</div></div></div>
+
+  <div class="form-section"><h2>Evidence-based feedback <span class="small-muted fw-normal">(all required to submit)</span></h2><div class="row">
+    <div class="col-md-6">{% with field=form.key_strengths %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-6">{% with field=form.technical_gaps %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-6">{% include "components/field.html" with field=form.practical_observations %}</div>
+    <div class="col-md-6">{% include "components/field.html" with field=form.communication_assessment %}</div>
+    <div class="col-md-6">{% with field=form.questions_asked %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-6">{% with field=form.supporting_evidence %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-6">{% with field=form.decision_reason %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-6">{% with field=form.customer_recommendation %}{% include "components/field.html" %}{% endwith %}</div></div></div>
+
+  <div class="form-section"><h2>Recommendation</h2><div class="row">
+    <div class="col-md-4">{% with field=form.recommendation %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-md-8">{% with field=form.recommendation_justification %}{% include "components/field.html" %}{% endwith %}</div>
+    <div class="col-12">{% with field=form.internal_comments %}{% include "components/field.html" %}{% endwith %}<div class="form-text mt-n2">Confidential – never included in customer reports.</div></div></div></div>
+
+  <div class="sticky-actions d-flex gap-2 flex-wrap">
+    {% if assignment.schedule.status == "SCHEDULED" %}
+      <div class="w-100 small">Submitting feedback confirms the interview is complete. {% if not assignment.schedule.has_started %}You can save a draft before the {{ assignment.schedule.start_time|time:"H:i" }} {{ assignment.schedule.time_zone }} start on {{ assignment.schedule.interview_date|date:"d M Y" }}.{% else %}You can submit as soon as you finish, even if the interview ends early.{% endif %}</div>
+    {% endif %}
+    <button class="btn btn-outline-primary" name="action" value="draft"><i class="bi bi-save me-1"></i>Save draft</button>
+    <button class="btn btn-primary" name="action" value="submit" data-confirm="{% if assignment.schedule.status == 'SCHEDULED' %}Confirm the interview is complete and submit your feedback?{% else %}Submit your final feedback?{% endif %} Your evaluation will be locked."><i class="bi bi-send-check me-1"></i>Submit feedback</button>
+    <a href="{% url 'interviews:assigned_detail' assignment.pk %}" class="btn btn-light">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/evaluation.js' %}"></script>{% endblock %}

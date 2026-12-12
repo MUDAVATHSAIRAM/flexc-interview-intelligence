@@ -1,0 +1,128 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header">
+  <div class="d-flex align-items-center gap-3"><span class="avatar" style="width:52px;height:52px">{{ candidate.display_name|initials }}</span>
+    <div><h1 class="page-title">{{ candidate.display_name }} {% if application.report_eligible %}{% status_badge application.interview_status application.get_interview_status_display %}{% else %}{% status_badge application.status application.get_status_display %}{% endif %}</h1>
+      <p class="page-subtitle">{{ candidate.reference }} · {{ application.reference }} · {{ application.requisition.title }} ({{ application.requisition.customer }})</p></div></div>
+  {% if is_hr %}<div class="d-flex gap-2 flex-wrap">
+    {% if application.is_registered %}
+      {% if can_assign %}      <a href="{% url 'interviews:assign' application.pk %}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Assign interviewers</a>{% endif %}
+      {% if can_schedule %}      <a href="{% url 'interviews:schedule' application.pk %}" class="btn btn-outline-primary"><i class="bi bi-calendar-plus me-1"></i>Schedule</a>{% endif %}
+      <a href="{% url 'assessments:consolidated' application.pk %}" class="btn btn-outline-primary"><i class="bi bi-clipboard-data me-1"></i>Assessment</a>
+      <a href="{% url 'reports:application' application.pk %}" class="btn btn-light"><i class="bi bi-file-earmark-pdf me-1"></i>Reports</a>
+    {% endif %}
+  </div>{% endif %}
+</div>
+<div class="card mb-3"><div class="card-body d-flex flex-wrap gap-4 align-items-center">
+  <div class="flex-grow-1" style="min-width:220px"><div class="d-flex justify-content-between small mb-1">{% if application.report_eligible %}<span>Assessment and reporting</span>{% status_badge application.status application.get_status_display %}{% else %}<span>Interview outcome</span>{% status_badge application.interview_status application.get_interview_status_display %}{% endif %}</div></div>
+  <div><div class="small-muted">Registration source</div><div class="fw-semibold">{{ application.get_registration_method_display }}</div></div>
+  <div><div class="small-muted">Registered</div><div class="fw-semibold">{{ application.registered_at|date:"d M Y"|default:"Not yet" }}</div></div>
+  <div><div class="small-muted">Panel lead</div><div class="fw-semibold">{{ application.panel_lead|default:"—" }}</div></div>
+</div></div>
+
+{% include "hr/_timeline.html" %}
+<ul class="nav nav-tabs mb-3" role="tablist">
+  <li class="nav-item" role="presentation"><button class="nav-link {% if tab == 'overview' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#tab-overview" type="button" role="tab">Overview</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link {% if tab == 'resume' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#tab-resume" type="button" role="tab">Resume</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link {% if tab == 'assignments' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#tab-assignments" type="button" role="tab">Interview assignments <span class="badge text-bg-light">{{ assignments|length }}</span></button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link {% if tab == 'feedback' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#tab-feedback" type="button" role="tab">Feedback</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link {% if tab == 'assessment' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#tab-assessment" type="button" role="tab">Consolidated assessment</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link {% if tab == 'reports' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#tab-reports" type="button" role="tab">Reports</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link {% if tab == 'activity' %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#tab-activity" type="button" role="tab">Activity history</button></li>
+</ul>
+<div class="tab-content">
+  <div class="tab-pane fade {% if tab == 'overview' %}show active{% endif %}" id="tab-overview" role="tabpanel">
+    <div class="row g-3">
+      <div class="col-lg-7"><div class="card"><div class="card-header">Candidate information</div><div class="card-body"><dl class="dl-grid">
+        <dt>Email</dt><dd>{{ candidate.email }}</dd><dt>Phone</dt><dd>{{ candidate.phone|default:"—" }}</dd>
+        <dt>Total experience</dt><dd>{{ candidate.total_experience_years|default:"—" }} yrs</dd><dt>Relevant experience</dt><dd>{{ application.relevant_experience_years|default:"—" }} yrs</dd>
+        <dt>Current company</dt><dd>{{ candidate.current_company|default:"—" }}</dd><dt>Designation</dt><dd>{{ candidate.current_designation|default:"—" }}</dd>
+        <dt>Technical skills</dt><dd>{% for s in candidate.skills_list %}<span class="badge bg-primary-soft text-primary me-1 mb-1">{{ s }}</span>{% empty %}—{% endfor %}</dd>
+        <dt>Requisition</dt><dd><a href="{% url 'requisitions:detail' application.requisition_id %}">{{ application.requisition }}</a></dd>
+        <dt>Other applications</dt><dd>{% for o in other_apps %}<a href="{% url 'candidates:detail' o.pk %}">{{ o.requisition.code }}</a> {% status_badge o.status o.get_status_display %}<br>{% empty %}—{% endfor %}</dd>
+      </dl></div></div></div>
+      <div class="col-lg-5">
+        {% if is_hr %}
+        <div class="card mb-3"><div class="card-header">Workflow</div><div class="card-body">
+          {% if status_form.fields.status.choices %}
+          <form method="post" action="{% url 'candidates:status' application.pk %}" class="mb-3" data-confirm="Change the candidate's status?">{% csrf_token %}
+            <div class="input-group"><select name="status" class="form-select" aria-label="New status">{% for v, l in status_form.fields.status.choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+            <button class="btn btn-outline-primary">Update</button></div>
+            <input type="text" name="note" class="form-control form-control-sm mt-2" placeholder="Reason (optional)" aria-label="Reason"></form>
+          {% else %}<p class="small-muted">No manual status changes available in the current stage.</p>{% endif %}
+          <form method="post" action="{% url 'candidates:panel_lead' application.pk %}">{% csrf_token %}<label class="form-label small" for="id_panel_lead">Panel lead</label>
+            <div class="input-group">{{ panel_form.panel_lead }}<button class="btn btn-outline-primary">Save</button></div></form>
+        </div></div>
+        <div class="card"><div class="card-header">Internal HR notes <span class="badge text-bg-warning ms-1">Confidential</span></div><div class="card-body">
+          <form method="post" action="{% url 'candidates:notes' application.pk %}">{% csrf_token %}{{ notes_form.hr_notes }}<button class="btn btn-sm btn-outline-primary mt-2">Save notes</button></form></div></div>
+        {% endif %}
+        {% if invitations %}<div class="card mt-3"><div class="card-header">Invitations</div><ul class="list-group list-group-flush">{% for inv in invitations %}<li class="list-group-item d-flex justify-content-between small"><span>{{ inv.created_at|date:"d M Y H:i" }}</span>{% status_badge inv.effective_status %}</li>{% endfor %}</ul></div>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-pane fade {% if tab == 'resume' %}show active{% endif %}" id="tab-resume" role="tabpanel">
+    <div class="row g-3"><div class="col-lg-8"><div class="card"><div class="card-header">Resume</div>
+      {% with r=application.current_resume %}{% if r %}
+        <div class="ratio" style="--bs-aspect-ratio: 120%"><iframe src="{% url 'candidates:resume' application.pk r.pk %}" title="Resume preview" class="border-0"></iframe></div>
+      {% else %}{% include "components/empty.html" with icon="file-earmark-x" text="No resume uploaded yet." %}{% endif %}{% endwith %}
+    </div></div>
+    <div class="col-lg-4"><div class="card mb-3"><div class="card-header">Versions</div><ul class="list-group list-group-flush">
+      {% for r in resumes %}<li class="list-group-item"><div class="d-flex justify-content-between"><a href="{% url 'candidates:resume' application.pk r.pk %}?download=1" data-download>{{ r.original_filename|truncatechars:30 }}</a>{% if r.is_current %}<span class="badge text-bg-success">Current</span>{% endif %}</div>
+        <div class="small-muted">{{ r.size_bytes|filesizeformat }} · {{ r.page_count }} page{{ r.page_count|pluralize }} · {{ r.get_source_display }} · {{ r.created_at|date:"d M Y" }}</div></li>
+      {% empty %}<li class="list-group-item small-muted">None</li>{% endfor %}</ul></div>
+      {% if is_hr %}<div class="card"><div class="card-header">Upload new version</div><div class="card-body">
+        <form method="post" enctype="multipart/form-data" action="{% url 'candidates:resume_upload' application.pk %}">{% csrf_token %}{{ resume_form.resume }}<div class="form-text">PDF only, unprotected.</div><button class="btn btn-sm btn-primary mt-2">Upload</button></form></div></div>{% endif %}
+    </div></div>
+  </div>
+
+  <div class="tab-pane fade {% if tab == 'assignments' %}show active{% endif %}" id="tab-assignments" role="tabpanel">
+    <div class="card mb-3"><div class="card-header d-flex justify-content-between"><span>Interview assignments</span>{% if is_hr and can_assign %}<a href="{% url 'interviews:assign' application.pk %}" class="small">Add</a>{% endif %}</div>
+      <div class="table-responsive"><table class="table"><thead><tr><th>Round</th><th>Interviewer</th><th>Scheduled</th><th>Feedback due</th><th>Status</th></tr></thead><tbody>
+      {% for a in assignments %}<tr class="{% if not a.is_active %}text-muted{% endif %}"><td>{{ a.round }}</td><td>{{ a.interviewer }}{% if not a.is_active %} <span class="badge text-bg-light">Reassigned</span>{% endif %}</td>
+        <td>{% if a.schedule %}{{ a.schedule.interview_date|date:"d M Y" }} {{ a.schedule.start_time|time:"H:i" }} {% status_badge a.schedule.status %}{% else %}<span class="small-muted">Not scheduled</span>{% endif %}</td>
+        <td>{{ a.feedback_due_at|date:"d M Y H:i" }}</td><td>{% status_badge a.feedback_status %}</td></tr>
+      {% empty %}<tr><td colspan="5">{% include "components/empty.html" with icon="person-x" text="No interviewers assigned." %}</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="card"><div class="card-header">Schedules</div><div class="table-responsive"><table class="table"><thead><tr><th>Round</th><th>Date</th><th>Time</th><th>Mode</th><th>Status</th><th></th></tr></thead><tbody>
+      {% for s in schedules %}<tr><td>{{ s.round }}</td><td>{{ s.interview_date|date:"d M Y" }}</td><td>{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }} {{ s.time_zone }}</td><td>{{ s.get_mode_display }}<div class="small-muted text-truncate" style="max-width:220px">{{ s.location_label }}</div></td><td>{% status_badge s.status %}</td>
+        <td>{% if is_hr and s.status == 'SCHEDULED' %}<a href="{% url 'interviews:edit_schedule' s.pk %}" class="btn btn-sm btn-light">Reschedule</a>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="6" class="small-muted">No interviews scheduled.</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+
+  <div class="tab-pane fade {% if tab == 'feedback' %}show active{% endif %}" id="tab-feedback" role="tabpanel">
+    <div class="card"><div class="table-responsive"><table class="table"><thead><tr><th>Interviewer</th><th>Round</th><th>Status</th><th>Recommendation</th><th>Submitted</th><th></th></tr></thead><tbody>
+    {% for a in assignments %}{% with fb=a.feedback_obj %}<tr><td>{{ a.interviewer }}</td><td>{{ a.round }}</td><td>{% status_badge a.feedback_status %}</td>
+      <td>{% if fb and fb.status == 'SUBMITTED' %}{% status_badge fb.recommendation fb.get_recommendation_display %}{% else %}—{% endif %}</td><td>{{ fb.submitted_at|date:"d M Y H:i"|default:"—" }}</td>
+      <td>{% if fb and fb.status == 'SUBMITTED' %}<a href="{% url 'evaluations:feedback_detail' fb.pk %}" class="btn btn-sm btn-light">View</a>{% endif %}</td></tr>{% endwith %}
+    {% empty %}<tr><td colspan="6">{% include "components/empty.html" with icon="clipboard" text="No feedback yet." %}</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+
+  <div class="tab-pane fade {% if tab == 'assessment' %}show active{% endif %}" id="tab-assessment" role="tabpanel">
+    <div class="card"><div class="card-body">
+      {% if assessment %}<div class="d-flex flex-wrap gap-4 align-items-center">
+        <div><div class="small-muted">Version</div><div class="fw-semibold">v{{ assessment.version }}</div></div>
+        <div><div class="small-muted">Status</div>{% status_badge assessment.status assessment.get_status_display %}</div>
+        <div><div class="small-muted">Feedback</div><div class="fw-semibold">{{ assessment.data.submitted_count|default:0 }} / {{ assessment.data.total_assignments|default:0 }} submitted</div></div>
+        <div><div class="small-muted">Weighted overall</div><div class="fw-semibold">{{ assessment.data.weighted_overall|fmt_rating }}</div></div>
+        {% if assessment.status == 'APPROVED' %}<div><div class="small-muted">Final recommendation</div>{% status_badge assessment.final.recommendation assessment.final.get_recommendation_display %}</div>{% endif %}
+        <a href="{% url 'assessments:consolidated' application.pk %}" class="btn btn-primary ms-auto">Open consolidated assessment</a></div>
+      {% else %}{% include "components/empty.html" with icon="clipboard-data" text="The final assessment becomes available after the last approval or an authorized rejection." %}{% endif %}
+    </div></div>
+  </div>
+
+  <div class="tab-pane fade {% if tab == 'reports' %}show active{% endif %}" id="tab-reports" role="tabpanel">
+    <div class="card"><div class="table-responsive"><table class="table"><thead><tr><th>Report</th><th>Version</th><th>Status</th><th>Generated</th><th></th></tr></thead><tbody>
+    {% for r in reports %}<tr><td>{{ r.get_report_type_display }}</td><td>v{{ r.version }}</td><td>{% status_badge r.status %}</td><td>{{ r.created_at|date:"d M Y H:i" }}</td><td><a class="btn btn-sm btn-light" href="{% url 'reports:download' r.pk %}" data-download><i class="bi bi-download"></i></a></td></tr>
+    {% empty %}<tr><td colspan="5">{% include "components/empty.html" with icon="file-earmark-pdf" text="No reports generated yet." %}</td></tr>{% endfor %}</tbody></table></div>
+    <div class="card-body border-top"><a href="{% url 'reports:application' application.pk %}" class="btn btn-outline-primary btn-sm">Manage reports</a></div></div>
+  </div>
+
+  <div class="tab-pane fade {% if tab == 'activity' %}show active{% endif %}" id="tab-activity" role="tabpanel">
+    <div class="card"><div class="card-body"><ul class="timeline">
+    {% for a in activity %}<li><div class="small fw-semibold">{{ a.action_label }}</div>
+      <div class="small-muted">{% for k, v in a.detail.items %}{{ k|capfirst }}: {{ v }}{% if not forloop.last %} · {% endif %}{% endfor %}</div>
+      <div class="small-muted">{{ a.user|default:"System / candidate" }} · {{ a.timestamp|date:"d M Y H:i" }}</div></li>
+    {% empty %}<li class="border-0 small-muted">No activity recorded.</li>{% endfor %}</ul></div></div>
+  </div>
+</div>
+{% endblock %}

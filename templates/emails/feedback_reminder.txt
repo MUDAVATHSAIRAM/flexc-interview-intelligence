@@ -1,0 +1,9 @@
+{% autoescape off %}Hi {{ name }},
+
+Your feedback for {{ candidate }} ({{ round }}) was due {{ due_at|date:"d M Y, H:i T" }} and is still pending.
+Complete it here: {{ link }}
+
+FlexC HR
+
+-- 
+FlexC Interview Intelligence{% endautoescape %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><h1 class="page-title">{% if edit_user %}Edit {{ edit_user.email }}{% else %}Add HR / administrator user{% endif %}</h1></div>
+<div class="card" style="max-width:760px"><div class="card-body">
+  <form method="post" novalidate>{% csrf_token %}{% include "components/form_fields.html" %}
+  {% if not edit_user %}<p class="small-muted">The user receives an email with a secure link to set their password.</p>{% endif %}
+  <div class="d-flex gap-2"><button class="btn btn-primary">Save user</button><a href="{% url 'core:system' %}" class="btn btn-light">Cancel</a></div></form>
+</div></div>
+{% endblock %}

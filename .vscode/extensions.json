@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.debugpy",
+    "ms-python.vscode-pylance",
+    "batisteo.vscode-django",
+    "charliermarsh.ruff",
+    "ckolkman.vscode-postgres",
+    "bierner.markdown-mermaid",
+    "mikestead.dotenv"
+  ]
+}

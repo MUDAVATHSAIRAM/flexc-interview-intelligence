@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Assigned candidates</h1><p class="page-subtitle">Only candidates assigned to you are shown.</p></div></div>
+<div class="card">
+  <div class="card-body border-bottom"><form class="filter-bar" method="get"><select name="status" class="form-select" data-autosubmit aria-label="Status">
+    <option value="">All</option><option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending</option><option value="draft" {% if status == 'draft' %}selected{% endif %}>Drafts</option><option value="overdue" {% if status == 'overdue' %}selected{% endif %}>Overdue</option><option value="submitted" {% if status == 'submitted' %}selected{% endif %}>Submitted</option></select></form></div>
+  <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Candidate</th><th>Job role</th><th>Interview round</th><th>Scheduled date</th><th>Feedback deadline</th><th>Evaluation status</th><th></th></tr></thead><tbody>
+  {% for a in page %}<tr><td><a href="{% url 'interviews:assigned_detail' a.pk %}" class="fw-semibold">{{ a.application.candidate.display_name }}</a></td><td>{{ a.application.requisition.job_role }}</td><td>{{ a.round }}</td>
+    <td class="small">{% if a.schedule %}{{ a.schedule.interview_date|date:"d M Y" }} {% if a.schedule.status != 'SCHEDULED' %}{% status_badge a.schedule.status %}{% endif %}<div class="small-muted">{{ a.schedule.start_time|time:"H:i" }}–{{ a.schedule.end_time|time:"H:i" }} {{ a.schedule.time_zone }}</div>{% else %}<span class="small-muted">Not scheduled</span>{% endif %}</td>
+    <td class="small">{{ a.feedback_due_at|date:"d M Y H:i" }}</td><td>{% status_badge a.feedback_status %}</td>
+    <td class="text-end">{% if a.feedback_status == 'SUBMITTED' %}<a href="{% url 'evaluations:feedback_detail' a.feedback.pk %}" class="btn btn-sm btn-light">View</a>{% elif a.schedule and a.schedule.status != "CANCELLED" %}<a href="{% url 'evaluations:evaluate' a.pk %}" class="btn btn-sm btn-primary">{% if a.feedback_obj %}Continue{% else %}Start evaluation{% endif %}</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7">{% include "components/empty.html" with icon="person-lines-fill" text="No assigned candidates." %}</td></tr>{% endfor %}</tbody></table></div>
+  {% include "components/pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+<div class="card h-100"><{% if url %}a href="{{ url }}"{% else %}div{% endif %} class="stat-card">
+  <div class="stat-icon {{ tone }}"><i class="bi bi-{{ icon }}"></i></div>
+  <div><div class="stat-value">{{ value }}</div><div class="stat-label">{{ label }}</div></div>
+</{% if url %}a{% else %}div{% endif %}></div>

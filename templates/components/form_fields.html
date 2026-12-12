@@ -1,0 +1,2 @@
+{% include "components/form_errors.html" %}
+<div class="row">{% for field in form.visible_fields %}<div class="{% if field.field.widget.input_type == 'checkbox' or 'textarea' in field.field.widget.template_name or field.field.widget.attrs.rows %}col-12{% else %}col-md-6{% endif %}">{% include "components/field.html" %}</div>{% endfor %}</div>

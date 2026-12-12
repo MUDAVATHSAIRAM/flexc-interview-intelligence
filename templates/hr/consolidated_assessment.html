@@ -1,0 +1,77 @@
+{% extends "base.html" %}{% load flexc %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">{% if panel_mode %}Panel assessment review{% else %}Consolidated assessment{% endif %} {% status_badge assessment.status assessment.get_status_display %}</h1>
+    <p class="page-subtitle">{{ application.candidate.display_name }} · {{ application.requisition.title }} · {{ application.requisition.customer }} · Version {{ assessment.version }}</p></div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if can_approve and assessment.status != 'APPROVED' and data.is_complete %}<a href="{% url 'assessments:approve' application.pk %}" class="btn btn-primary"><i class="bi bi-patch-check me-1"></i>Final approval</a>{% endif %}
+    {% if assessment.status == 'APPROVED' %}<a href="{% url 'reports:application' application.pk %}" class="btn btn-primary"><i class="bi bi-file-earmark-pdf me-1"></i>Reports</a>{% endif %}
+    {% if is_hr %}<a href="{% url 'candidates:detail' application.pk %}" class="btn btn-light">Candidate profile</a>{% endif %}
+  </div></div>
+
+<div class="card card-body mb-3">{% include "reports/_rounds.html" with result=data only %}</div>
+{% if not data.is_complete %}
+<div class="alert alert-warning d-flex gap-2"><i class="bi bi-hourglass-split"></i><div><strong>Preliminary assessment.</strong> {{ data.submitted_count }} of {{ data.total_assignments }} required evaluations submitted{% if data.draft_count %} ({{ data.draft_count }} draft{{ data.draft_count|pluralize }} in progress – drafts are not included){% endif %}. Ratings below include submitted feedback only.</div></div>
+{% endif %}
+{% if assessment.status == 'APPROVED' %}
+<div class="alert alert-success d-flex gap-2 align-items-start"><i class="bi bi-patch-check-fill"></i><div class="flex-grow-1"><strong>Approved</strong> by {{ assessment.approved_by }} on {{ assessment.approved_at|date:"d M Y H:i" }}. Final recommendation: <strong>{{ assessment.final.get_recommendation_display }}</strong>. This approved snapshot is locked; reports are generated from it.</div>
+  {% if can_approve %}<button class="btn btn-sm btn-outline-danger" data-bs-toggle="collapse" data-bs-target="#reopenBox">Reopen approval</button>{% endif %}</div>
+<div class="collapse mb-3" id="reopenBox"><div class="card card-body"><form method="post" action="{% url 'assessments:reopen' application.pk %}" data-confirm="Reopen this approved assessment? The current approval and all reports will be invalidated for delivery.">{% csrf_token %}
+  <label class="form-label" for="id_reason">Reason for reopening</label>{{ reason_form.reason }}<button class="btn btn-danger btn-sm mt-2">Reopen</button></form></div></div>
+{% endif %}
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small-muted">Completion</div><div class="stat-value">{{ data.submitted_count }}/{{ data.total_assignments }}</div>
+    <div class="progress mt-2"><div class="progress-bar" style="width: {% widthratio data.submitted_count data.total_assignments|default:1 100 %}%"></div></div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small-muted">Weighted overall</div>
+    <div class="stat-value">{% if data.weighted_overall is not None %}{{ data.weighted_overall|fmt_rating }}<span class="fs-6 text-muted"> / 5</span>{% else %}—{% endif %}</div>
+    {% if data.insufficient_coverage %}<div class="small text-danger"><i class="bi bi-exclamation-triangle"></i> Insufficient coverage ({% widthratio data.coverage 1 100 %}% of weight assessed; min {% widthratio data.min_weight_coverage 1 100 %}%){% if data.weighted_overall_raw is not None %}. Indicative: {{ data.weighted_overall_raw|fmt_rating }}{% endif %}</div>{% else %}<div class="small-muted">{% widthratio data.coverage 1 100 %}% weight coverage</div>{% endif %}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small-muted">Rating disagreements</div><div class="stat-value {% if data.disagreements %}text-accent{% endif %}">{{ data.disagreements|length }}</div><div class="small-muted">Threshold ≥ {{ data.disagreement_threshold }} points</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small-muted">Interviewer recommendations</div>
+    <div class="mt-1">{% for k, v in data.recommendation_counts.items %}{% status_badge k %} ×{{ v }} {% empty %}<span class="small-muted">None yet</span>{% endfor %}</div></div></div></div>
+</div>
+
+<div class="card mb-3"><div class="card-header">Competency rating comparison</div>
+  <div class="table-responsive"><table class="table">
+    <thead><tr><th>Competency</th><th>Weight</th>{% for i in data.interviewers %}{% if i.status == 'SUBMITTED' %}<th>{{ i.interviewer }}<div class="small-muted text-capitalize fw-normal">{{ i.round }}</div></th>{% endif %}{% endfor %}<th>Average</th><th>Assessors</th><th>Flags</th></tr></thead>
+    <tbody>{% for c in data.competencies %}
+      <tr class="{% if c.disagreement %}disagree-row{% endif %}"><td class="fw-semibold">{{ c.name }}{% if c.mandatory %}<span class="required-mark" title="Mandatory">*</span>{% endif %}</td><td>{{ c.weight }}</td>
+        {% for i in data.interviewers %}{% if i.status == 'SUBMITTED' %}<td>{% for r in c.ratings %}{% if r.interviewer == i.interviewer and r.round == i.round %}<span class="rating-cell rating-{{ r.rating }}" title="{{ r.remarks }}">{{ r.rating|default:"N/A" }}</span>{% endif %}{% endfor %}</td>{% endif %}{% endfor %}
+        <td class="fw-bold">{{ c.average|fmt_rating }}</td><td>{{ c.count }}{% if c.na_count %} <span class="small-muted">(+{{ c.na_count }} N/A)</span>{% endif %}</td>
+        <td>{% if not c.assessed %}<span class="badge text-bg-secondary">Unassessed</span>{% endif %}{% if c.disagreement %}<span class="badge text-bg-warning">Disagreement ({{ c.spread }})</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="6">{% include "components/empty.html" with icon="table" text="No competencies yet." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if data.unassessed %}<div class="card-body border-top small"><strong>Unassessed competencies:</strong> {{ data.unassessed|join:", " }}</div>{% endif %}
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Overall evaluation averages</div><div class="card-body"><dl class="dl-grid">
+    <dt>Overall technical</dt><dd>{{ data.overall_averages.overall_technical|fmt_rating }}</dd><dt>Hands-on capability</dt><dd>{{ data.overall_averages.hands_on|fmt_rating }}</dd>
+    <dt>Communication</dt><dd>{{ data.overall_averages.communication|fmt_rating }}</dd><dt>Role suitability</dt><dd>{{ data.overall_averages.role_suitability|fmt_rating }}</dd></dl>
+    <p class="small-muted mt-3 mb-0">Averages exclude N/A values and drafts. The system never decides hire/reject – an authorised human approves the final recommendation.</p></div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Assessment progress</div><ul class="list-group list-group-flush">
+    {% for i in data.interviewers %}<li class="list-group-item d-flex justify-content-between align-items-center"><div><div class="fw-semibold">{{ i.interviewer }}</div><div class="small-muted">{{ i.round }}{% if i.submitted_at %} · submitted {{ i.submitted_at|slice:":10" }}{% endif %}</div></div>
+      <div class="text-end">{% status_badge i.status %} {% if i.recommendation %}{% status_badge i.recommendation i.recommendation_label %}{% endif %}</div></li>
+    {% empty %}<li class="list-group-item small-muted">No interviewers assigned.</li>{% endfor %}</ul></div></div>
+</div>
+
+<h2 class="h5 mb-3">Strengths, gaps & evidence by interviewer</h2>
+{% for i in data.interviewers %}{% if i.status == 'SUBMITTED' %}
+<div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2"><span>{{ i.interviewer }} · {{ i.round }} {% status_badge i.recommendation i.recommendation_label %}</span>
+  <span class="d-flex gap-2"><a href="{% url 'evaluations:feedback_detail' i.feedback_id %}" class="btn btn-sm btn-light">Full feedback</a>
+</span></div>
+  <div class="card-body"><div class="row g-3">
+    <div class="col-md-6"><div class="small fw-semibold text-success">Key strengths</div><div class="small text-pre">{{ i.key_strengths }}</div></div>
+    <div class="col-md-6"><div class="small fw-semibold text-danger">Technical gaps</div><div class="small text-pre">{{ i.technical_gaps }}</div></div>
+    <div class="col-md-6"><div class="small fw-semibold">Supporting evidence</div><div class="small text-pre">{{ i.supporting_evidence }}</div></div>
+    <div class="col-md-6"><div class="small fw-semibold">Recommendation justification</div><div class="small text-pre">{{ i.recommendation_justification }}</div></div>
+    {% if i.internal_comments %}<div class="col-12"><div class="small fw-semibold">Internal comments <span class="badge text-bg-warning">Confidential</span></div><div class="small text-pre">{{ i.internal_comments }}</div></div>{% endif %}
+  </div>
+
+  </div></div>
+{% endif %}{% endfor %}
+
+<div class="card"><div class="card-header">Approval history</div><ul class="list-group list-group-flush">
+  {% for a in history %}<li class="list-group-item small"><strong>v{{ a.assessment.version }}</strong> · {{ a.get_action_display }} by {{ a.user|default:"System" }} · {{ a.created_at|date:"d M Y H:i" }}{% if not a.is_valid %} <span class="badge text-bg-secondary">No longer valid</span>{% endif %}<div class="small-muted">{{ a.comment|truncatechars:160 }}</div></li>
+  {% empty %}<li class="list-group-item small-muted">No approval actions yet.</li>{% endfor %}</ul></div>
+{% endblock %}
